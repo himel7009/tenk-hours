@@ -4,6 +4,7 @@ Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
 ## 2026-11-29
 
+- **Countdowns.** Add a day to count down to, like a thesis defence or an exam, from the new Countdowns card on the home page. Each shows the days left in big figures ("16 days", with "2 weeks and 2 days" spelled out), turns orange in the last week, and says Tomorrow and Today when it gets close. Passed ones stay for a week, then step aside. They sync between your devices and are in backups.
 - **Fixed: a to-do could go missing when edited.** The edit window had a Day field next to Deadline; changing the day by mistake sent the to-do into the future, where it could not be seen but still blocked its skill. The Day field is gone (to-dos follow your routine by themselves), saving brings such a to-do back to today, and the overdue message now has an **Open it** button to reach the to-do that is holding a skill up.
 
 ## 2026-11-27

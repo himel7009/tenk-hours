@@ -1,3 +1,4 @@
+import { cleanCountdownTitle, type Countdown } from '../domain/countdowns';
 import { DEBT_PERSON_MAX, type Debt, type DebtPayment } from '../domain/debts';
 import { normalizeDayList, normalizeRoutine } from '../domain/routine';
 import { cleanNote, MONEY_AMOUNT_MAX, type MoneyEntry, type MoneySection } from '../domain/money';
@@ -39,6 +40,7 @@ export interface Backup {
   moneyEntries: MoneyEntry[];
   debts: Debt[];
   debtPayments: DebtPayment[];
+  countdowns: Countdown[];
 }
 
 export type BackupData = Pick<
@@ -54,6 +56,7 @@ export type BackupData = Pick<
   | 'moneyEntries'
   | 'debts'
   | 'debtPayments'
+  | 'countdowns'
 >;
 
 export class BackupError extends Error {}
@@ -120,7 +123,10 @@ export function parseBackup(json: string): BackupData {
   const debtPayments = Array.isArray(raw.debtPayments)
     ? raw.debtPayments.map((value) => parseDebtPayment(value, debtIds))
     : [];
+  // Backups from before countdowns existed have none.
+  const countdowns = Array.isArray(raw.countdowns) ? raw.countdowns.map(parseCountdown) : [];
   return {
+    countdowns,
     skills,
     sessions,
     library,
@@ -270,6 +276,22 @@ const isUuid = (value: unknown): value is string =>
 
 const isPositive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+function parseCountdown(value: unknown): Countdown {
+  const title =
+    isRecord(value) && typeof value.title === 'string' ? cleanCountdownTitle(value.title) : '';
+  if (!isRecord(value) || !isUuid(value.id) || title === '' || !isDayKey(value.day)) {
+    throw new BackupError('This backup contains a countdown that cannot be read.');
+  }
+  return {
+    id: value.id,
+    title,
+    icon: typeof value.icon === 'string' && value.icon !== '' ? value.icon.slice(0, 16) : '⏳',
+    color: isSkillColor(value.color) ? value.color : SKILL_COLORS[0],
+    day: value.day,
+    createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
+  };
+}
 
 function parseTodo(value: unknown): Todo {
   const title =

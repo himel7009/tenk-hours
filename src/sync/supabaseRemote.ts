@@ -6,6 +6,7 @@ import {
   type MoneySection,
 } from '../domain/money';
 import { cleanTodoTitle, TODO_URL_MAX, type Todo } from '../domain/todos';
+import { cleanCountdownTitle, type Countdown } from '../domain/countdowns';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BadHabit, CheckIn, CheckInStatus } from '../domain/badHabits';
 import type { Domain } from '../domain/domains';
@@ -18,7 +19,13 @@ import {
   type LibraryUnit,
 } from '../domain/library';
 import { normalizeDayList, normalizeRoutine } from '../domain/routine';
-import type { Session, Skill, SkillColor, TrackerKind } from '../domain/types';
+import {
+  isSkillColor,
+  type Session,
+  type Skill,
+  type SkillColor,
+  type TrackerKind,
+} from '../domain/types';
 import type { PushBatch, RemoteChanges, RemoteRow, RemoteStore, SyncCursors } from './types';
 
 const UPSERT_CHUNK = 500;
@@ -129,7 +136,19 @@ interface TodoRow {
   deleted_at: string | null;
 }
 
+interface CountdownRow {
+  id: string;
+  title: string;
+  icon: string;
+  color: SkillColor;
+  day: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 type Table =
+  | 'countdowns'
   | 'skills'
   | 'sessions'
   | 'library_items'
@@ -141,6 +160,8 @@ type Table =
   | 'money_entries'
   | 'money_debts'
   | 'money_debt_payments';
+
+const COUNTDOWN_COLUMNS = 'id,title,icon,color,day,created_at,updated_at,deleted_at';
 
 const TODO_COLUMNS =
   'id,title,done,done_at,domain_id,skill_id,day,deadline,url,created_at,updated_at,deleted_at';
@@ -220,6 +241,32 @@ function fromDomainRow(row: DomainRow): RemoteRow<Domain> {
       routineDays: normalizeRoutine(row.routine_days),
       addedDays: normalizeDayList(row.added_days),
       skippedDays: normalizeDayList(row.skipped_days),
+      createdAt: Date.parse(row.created_at),
+    },
+  };
+}
+
+function toCountdownRow(countdown: Countdown) {
+  return {
+    id: countdown.id,
+    title: cleanCountdownTitle(countdown.title) || 'Untitled',
+    icon: countdown.icon.slice(0, 16) || '⏳',
+    color: isSkillColor(countdown.color) ? countdown.color : 'cobalt',
+    day: countdown.day,
+    created_at: new Date(countdown.createdAt).toISOString(),
+    deleted_at: null,
+  };
+}
+
+function fromCountdownRow(row: CountdownRow): RemoteRow<Countdown> {
+  return {
+    deleted: row.deleted_at !== null,
+    row: {
+      id: row.id,
+      title: row.title,
+      icon: row.icon,
+      color: isSkillColor(row.color) ? row.color : 'cobalt',
+      day: row.day,
       createdAt: Date.parse(row.created_at),
     },
   };
@@ -656,6 +703,8 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       await upsert('money_debt_payments', batch.debtPaymentUpserts.map(toDebtPaymentRow));
       await softDelete('money_debt_payments', batch.debtPaymentDeletes);
       await softDelete('money_debts', batch.debtDeletes);
+      await upsert('countdowns', batch.countdownUpserts.map(toCountdownRow));
+      await softDelete('countdowns', batch.countdownDeletes);
     },
 
     async pull({
@@ -665,7 +714,13 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       badHabitCursor,
       todoCursor,
       moneyCursor,
+      countdownCursor,
     }: SyncCursors): Promise<RemoteChanges> {
+      const countdownRows = await fetchChanged<CountdownRow>(
+        'countdowns',
+        COUNTDOWN_COLUMNS,
+        countdownCursor,
+      );
       const moneySectionRows = await fetchChanged<MoneySectionRow>(
         'money_sections',
         MONEY_SECTION_COLUMNS,
@@ -714,6 +769,7 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
           ...debtRows,
           ...debtPaymentRows,
         ]),
+        countdownCursor: advance(countdownCursor, countdownRows),
       };
       // Nothing newer turned up, so later pulls from here can skip the overlap.
       if (next.cursor !== null && next.cursor === cursor) settled.add(cursor);
@@ -728,6 +784,9 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       }
       if (next.todoCursor !== null && next.todoCursor === todoCursor) settled.add(todoCursor);
       if (next.moneyCursor !== null && next.moneyCursor === moneyCursor) settled.add(moneyCursor);
+      if (next.countdownCursor !== null && next.countdownCursor === countdownCursor) {
+        settled.add(countdownCursor);
+      }
 
       return {
         skills: skillRows.map(fromSkillRow),
@@ -741,6 +800,7 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
         moneyEntries: moneyEntryRows.map(fromMoneyEntryRow),
         debts: debtRows.map(fromDebtRow),
         debtPayments: debtPaymentRows.map(fromDebtPaymentRow),
+        countdowns: countdownRows.map(fromCountdownRow),
         cursors: next,
       };
     },

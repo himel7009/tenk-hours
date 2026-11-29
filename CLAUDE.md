@@ -255,6 +255,19 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   was done each day and what was planned but moved on. Done to-dos are kept,
   not cleared. A to-do whose domain or skill is deleted becomes General.
 
+## Countdowns
+
+`Countdown` (table `countdowns`, `domain/countdowns.ts`) is a day to count
+down to (an exam, a thesis defence, a trip) with a title, icon and colour
+(appearance kind `countdown`). Only the day is stored; `describeCountdown`
+works out calendar days left from today, with weeks or months spelled out
+for longer waits, "Tomorrow", "Today" and "N days ago". `listCountdowns`
+puts the nearest first and keeps passed ones on the card for a week
+(`COUNTDOWN_KEEP_DAYS`); older ones stay stored until deleted.
+`CountdownCard` sits in the home rail under the Today card; a row opens
+`CountdownDialog` to edit or delete. Own sync cursor
+(`sync.countdownCursor`, added in storage v17), in backups and live updates.
+
 ## Money
 
 `features/money/` is the Money page (`/money`), logic in `domain/money.ts`.
@@ -373,8 +386,8 @@ connector. If the code goes first, sync
 fails for signed-in users until the migration is applied (their data stays
 safe on the device and syncs afterwards).
 
-All twenty migrations in `supabase/migrations/` are applied to the live project
-as of 2026-11-25.
+All twenty-one migrations in `supabase/migrations/` are applied to the live
+project as of 2026-11-29.
 
 ## Releases
 

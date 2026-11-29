@@ -1,3 +1,4 @@
+import type { Countdown } from '../domain/countdowns';
 import type { Weekday } from '../domain/routine';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { BadHabit, CheckIn } from '../domain/badHabits';
@@ -13,7 +14,7 @@ import type { PushBatch, RemoteChanges, RemoteStore, SyncCursors } from './types
 
 /** In-memory server with the same soft-delete and cursor behaviour. */
 class FakeRemote implements RemoteStore {
-  private clock = 0;
+  clock = 0;
   skills = new Map<string, { row: Skill; deleted: boolean; at: number }>();
   sessions = new Map<string, { row: Session; deleted: boolean; at: number }>();
   library = new Map<string, { row: LibraryItem; deleted: boolean; at: number }>();
@@ -25,6 +26,7 @@ class FakeRemote implements RemoteStore {
   moneyEntries = new Map<string, { row: MoneyEntry; deleted: boolean; at: number }>();
   debts = new Map<string, { row: Debt; deleted: boolean; at: number }>();
   debtPayments = new Map<string, { row: DebtPayment; deleted: boolean; at: number }>();
+  countdowns = new Map<string, { row: Countdown; deleted: boolean; at: number }>();
   failNextPush = false;
 
   async push(batch: PushBatch): Promise<void> {
@@ -62,6 +64,10 @@ class FakeRemote implements RemoteStore {
     }
     for (const id of batch.debtPaymentDeletes) this.softDelete(this.debtPayments, id, at);
     for (const id of batch.debtDeletes) this.softDelete(this.debts, id, at);
+    for (const row of batch.countdownUpserts) {
+      this.countdowns.set(row.id, { row, deleted: false, at });
+    }
+    for (const id of batch.countdownDeletes) this.softDelete(this.countdowns, id, at);
   }
 
   async pull({
@@ -71,6 +77,7 @@ class FakeRemote implements RemoteStore {
     badHabitCursor,
     todoCursor,
     moneyCursor,
+    countdownCursor,
   }: SyncCursors): Promise<RemoteChanges> {
     const changed = <T>(
       rows: Map<string, { row: T; deleted: boolean; at: number }>,
@@ -90,7 +97,9 @@ class FakeRemote implements RemoteStore {
     const moneyEntries = changed(this.moneyEntries, moneyCursor);
     const debts = changed(this.debts, moneyCursor);
     const debtPayments = changed(this.debtPayments, moneyCursor);
+    const countdowns = changed(this.countdowns, countdownCursor);
     return {
+      countdowns,
       skills,
       sessions,
       library,
@@ -114,6 +123,7 @@ class FakeRemote implements RemoteStore {
           ...debts,
           ...debtPayments,
         ]),
+        countdownCursor: newest(countdownCursor, countdowns),
       },
     };
   }
@@ -347,6 +357,31 @@ describe('failures and races', () => {
     expect(remote.skills.get(skillId)?.row.name).toBe('Renamed');
   });
 
+  it('syncs countdowns both ways', async () => {
+    store().adoptAccount('user-1');
+    store().addCountdown({ title: 'Thesis defence', icon: '🎓', color: 'plum', day: '2026-12-15' });
+    await sync(remote);
+    const [pushed] = [...remote.countdowns.values()];
+    expect(pushed?.row.title).toBe('Thesis defence');
+    expect(store().sync.pendingCountdowns).toEqual({});
+
+    remote.countdowns.set('far-away', {
+      row: { ...(pushed?.row as Countdown), id: 'far-away', title: 'Trip' },
+      deleted: false,
+      at: ++remote.clock,
+    });
+    await sync(remote);
+    expect(
+      store()
+        .countdowns.map((c) => c.title)
+        .sort(),
+    ).toEqual(['Thesis defence', 'Trip']);
+
+    store().deleteCountdown('far-away');
+    await sync(remote);
+    expect(remote.countdowns.get('far-away')?.deleted).toBe(true);
+  });
+
   it('restoring a backup replaces what is in the account', async () => {
     store().adoptAccount('user-1');
     const oldId = addSkill('Old');
@@ -364,6 +399,7 @@ describe('failures and races', () => {
       moneyEntries: [],
       debts: [],
       debtPayments: [],
+      countdowns: [],
     });
     await sync(remote);
 

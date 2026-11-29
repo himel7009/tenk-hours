@@ -237,7 +237,14 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   `upcoming`, since an overdue to-do may be off today's routine; deadline
   today is not past). The add form turns Add off and says why,
   the picker marks it "overdue to-do", and the edit dialog will not move a
-  to-do into it. General is never blocked. Enforced in the UI only.
+  to-do into it. General is never blocked. Enforced in the UI only. The
+  message has an "Open it" button for the blocking to-do, since it may be
+  off today's list.
+- The edit dialog has no Day field (since 2026-11-29): someone extending a
+  deadline set the day instead, and the to-do vanished into the future
+  while still blocking its skill. Saving keeps the first day, moves a
+  to-do with a new place to today, and brings one left in the future back
+  to today.
 - An optional `url` (column `url`, '' for none) links a video or page.
   `cleanTodoUrl` adds https:// when missing and turns away anything else;
   the store, sync and backups keep only `isWebUrl` links. It renders as a

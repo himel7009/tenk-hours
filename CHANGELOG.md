@@ -2,6 +2,10 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-11-29
+
+- **Fixed: a to-do could go missing when edited.** The edit window had a Day field next to Deadline; changing the day by mistake sent the to-do into the future, where it could not be seen but still blocked its skill. The Day field is gone (to-dos follow your routine by themselves), saving brings such a to-do back to today, and the overdue message now has an **Open it** button to reach the to-do that is holding a skill up.
+
 ## 2026-11-27
 
 - **Clearer deadlines.** A to-do's deadline now shows the calendar days left first, then how many of them are on the skill's routine: "13 days left (8 on your routine), due Thu, Dec 10".

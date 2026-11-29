@@ -70,7 +70,19 @@
   font-size: var(--text-xs);
 }
 
-/* Why Add is off: the chosen place has an overdue to-do to clear first. */
+/* Why Add is off: the chosen place has an overdue to-do to clear first.
+   "Open it" reaches that to-do even on a day it is not on the list. */
+.blockedOpen {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .blocked {
   color: var(--danger);
   font-size: var(--text-xs);

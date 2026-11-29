@@ -4,7 +4,7 @@ import { formatDuration, formatHours } from '../../domain/format';
 import { hasDailyGoal } from '../../domain/types';
 import styles from './dashboard.module.css';
 
-const MAX_LISTED = 5;
+const MAX_LISTED = 6;
 
 interface TodayCardProps {
   dashboard: Dashboard;

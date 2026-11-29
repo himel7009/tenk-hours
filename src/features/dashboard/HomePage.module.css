@@ -30,29 +30,45 @@
 }
 
 /*
- * Two panes on wide screens: a fixed overview rail and the tracker list.
- * On narrow screens the rail dissolves (display: contents) so its parts can be
- * reordered around the list: Today first, then the tabs, then the rest.
+ * The home page is one grid. Wide screens: Today beside Countdowns, then the
+ * week, the hours calendar and the time cards in a row, the year map, and
+ * the trackers across the full width. Every cell sizes to its content, so
+ * nothing scrolls inside a column.
  */
 .workspace {
   display: grid;
-  grid-template-columns: 21.5rem minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'today today countdowns'
+    'week hours time'
+    'activity activity activity'
+    'trackers trackers trackers';
   align-items: start;
-  gap: var(--space-6);
-}
-
-.rail {
-  position: sticky;
-  top: var(--space-4);
-  display: flex;
-  flex-direction: column;
   gap: var(--space-4);
-  max-height: calc(100vh - 2 * var(--space-4));
-  overflow-y: auto;
-  scrollbar-width: thin;
 }
 
-.insights {
+.today {
+  grid-area: today;
+  display: grid;
+  height: 100%;
+}
+
+.countdowns {
+  grid-area: countdowns;
+  display: grid;
+  height: 100%;
+}
+
+.week {
+  grid-area: week;
+}
+
+.hours {
+  grid-area: hours;
+}
+
+.time {
+  grid-area: time;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -65,7 +81,9 @@
 }
 
 .trackers {
+  grid-area: trackers;
   min-width: 0;
+  margin-top: var(--space-3);
 }
 
 .panelHead {
@@ -97,38 +115,42 @@
   color: var(--ink-soft);
 }
 
+/* Medium screens: two columns. */
 @media (max-width: 62rem) {
   .workspace {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'today today'
+      'countdowns week'
+      'hours time'
+      'activity activity'
+      'trackers trackers';
   }
+}
 
-  .rail {
-    display: contents;
-  }
-
-  .today {
-    order: 0;
+/* Phones: one column, the trackers right after Today and Countdowns. */
+@media (max-width: 40rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'today'
+      'countdowns'
+      'trackers'
+      'week'
+      'hours'
+      'time'
+      'activity';
   }
 
   .trackers {
-    order: 1;
-  }
-
-  .insights {
-    order: 2;
-  }
-
-  .timePair {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    margin-top: 0;
   }
 }
 
 /* The year at a glance, above the tabs. */
 .activityCard {
-  margin-bottom: var(--space-5);
+  grid-area: activity;
+  min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--panel-border, var(--line));
   border-radius: var(--radius-panel);

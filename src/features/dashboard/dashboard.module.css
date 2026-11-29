@@ -82,23 +82,29 @@
 }
 
 .todayList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  /* Goals in as many columns as the card has room for. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-2) var(--space-6);
   margin-top: var(--space-5);
   font-size: var(--text-sm);
 }
 
 .todayList li {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) 4.5rem auto;
+  /* The name never gets narrower than its longest word; the bar gives way. */
+  grid-template-columns: 1.5rem minmax(min-content, 1fr) minmax(1.5rem, 3.5rem) auto;
   align-items: center;
   gap: var(--space-2);
 }
 
+.todayList li > :last-child {
+  white-space: nowrap;
+}
+
 .todayName {
-  /* Long names wrap onto the next line instead of being cut off. */
-  overflow-wrap: anywhere;
+  /* Long names wrap between words, never letter by letter. */
+  overflow-wrap: break-word;
 }
 
 .todayBar {
@@ -123,6 +129,7 @@
 
 .todayList .todayMore {
   display: block;
+  grid-column: 1 / -1;
   opacity: 0.7;
 }
 

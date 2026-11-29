@@ -175,31 +175,39 @@ export function HomePage() {
 
   return (
     <>
+      {/*
+        One grid: the overview cards side by side in rows, then the trackers
+        across the full width. Phones stack them, with the trackers straight
+        after Today and Countdowns.
+      */}
       <div className={styles.workspace}>
-        {/* The overview rail stays in view on wide screens while the list scrolls. */}
-        <aside className={styles.rail} aria-label="Overview">
-          <div className={styles.today}>
-            <TodayCard dashboard={dashboard} today={today} />
-          </div>
+        <div className={styles.today}>
+          <TodayCard dashboard={dashboard} today={today} />
+        </div>
+        <div className={styles.countdowns}>
           <CountdownCard />
+        </div>
+        <div className={styles.week}>
           <RoutineCard />
-          <div className={styles.insights}>
-            <HoursCalendar byDay={overallActivity} today={today} />
-            <div className={styles.timePair}>
-              <DayCard />
-              <YearCard />
-            </div>
-            <WeekChart dashboard={dashboard} today={today} />
+        </div>
+        <div className={styles.hours}>
+          <HoursCalendar byDay={overallActivity} today={today} />
+        </div>
+        <div className={styles.time}>
+          <div className={styles.timePair}>
+            <DayCard />
+            <YearCard />
           </div>
-        </aside>
+          <WeekChart dashboard={dashboard} today={today} />
+        </div>
+        <section className={styles.activityCard} aria-labelledby="activity-title">
+          <h2 id="activity-title" className={styles.activityTitle}>
+            Activity across everything
+          </h2>
+          <ActivityCalendar byDay={overallActivity} today={today} />
+        </section>
 
         <section className={styles.trackers} aria-label="Your trackers">
-          <section className={styles.activityCard} aria-labelledby="activity-title">
-            <h2 id="activity-title" className={styles.activityTitle}>
-              Activity across everything
-            </h2>
-            <ActivityCalendar byDay={overallActivity} today={today} />
-          </section>
           <TrackerTabs
             tabs={[
               { id: 'today', label: 'Today', count: todoBoard.openToday },

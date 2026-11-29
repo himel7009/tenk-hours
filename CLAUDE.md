@@ -50,7 +50,10 @@ data-surface>`, `styles/glass.css`, plus `:global(:root[data-surface='glass'])`
   where blur is unsupported or the system asks for reduced transparency.
 - UI copy is plain sentence case. Buttons say what they do ("Save changes").
 - Names wrap (`overflow-wrap: anywhere`); never cut user text off with an
-  ellipsis. The running timer bar alone clamps to two lines.
+  ellipsis. The running timer bar alone clamps to two lines. In a grid or
+  flex row beside other columns, `anywhere` lets the name column shrink to
+  one letter, so use `overflow-wrap: break-word` with a
+  `minmax(min-content, 1fr)` column there (the Today card's goal rows).
 
 ## Security
 
@@ -163,18 +166,23 @@ per habit per day. Logic lives in `domain/badHabits.ts`.
 
 ## Home dashboard
 
-`features/dashboard/` is the home page. Wide screens get two panes: a sticky
-overview rail (Today card, the week from the routine, day and year progress
-from `domain/timeProgress.ts`, the 7-day chart) and the trackers in tabs
-(`TrackerTabs`: today, domains, skills, projects, habits, bad habits). The
+`features/dashboard/` is the home page: one CSS grid (`workspace`, named
+areas), no side rail. Wide screens: the Today card (two columns wide, its
+goals in as many columns as fit) beside Countdowns; then the week from the
+routine, the hours calendar, and the time cards (day, year, 7-day chart);
+then the year activity map; then the trackers in tabs (`TrackerTabs`:
+today, domains, skills, projects, habits, bad habits) across the full
+width. Below 62rem it is two columns; below 40rem one, with the tabs
+straight after Today and Countdowns. Every cell sizes to its content:
+nothing scrolls inside a column. (Until 2026-11-29 a sticky left rail held
+all the overview cards and grew too long to use.) The
 Today tab (`TodayTab`) is the to-do list, today's log and a nudge for
 unanswered bad habits; its count is to-dos left today. Each to-do's place
 links to its skill, habit or project page (`/skills/:id`). Domains, skills, projects and
 habits each have their own tab. The Projects tab
 lists every project, tagged with its domain (`SkillCard`'s `showDomain`).
 New trackers, projects included, start with `keepStreak` on.
-Below 62rem the rail dissolves with `display: contents` so the tabs come
-straight after the Today card. The open tab and each domain's
+The open tab and each domain's
 collapsed state are remembered per browser (`usePersistentState`). All
 figures come from `summarizeDashboard`.
 

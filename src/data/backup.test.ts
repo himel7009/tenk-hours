@@ -89,6 +89,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
     );
     expect(parseBackup(json).checkIns).toEqual([]);
@@ -108,6 +109,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
     );
     expect(parseBackup(json).skills[0]?.domainId).toBeNull();
@@ -127,6 +129,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
     );
     expect(parseBackup(json).library[0]?.url).toBe('');
@@ -152,6 +155,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
       skills: [
         skill('00000000-0000-4000-8000-0000000000a1', '#1f8a70'),
@@ -177,6 +181,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
       version: 1,
       skills: [oldSkill],
@@ -204,6 +209,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
     );
     expect(parseBackup(json)).toEqual({
@@ -218,6 +224,7 @@ describe('backup', () => {
       moneyEntries: [],
       debts: [],
       debtPayments: [],
+      countdowns: [],
     });
   });
 
@@ -235,6 +242,7 @@ describe('backup', () => {
         moneyEntries: [],
         debts: [],
         debtPayments: [],
+        countdowns: [],
       }),
     );
     expect(parseBackup(json).sessions).toEqual([]);
@@ -258,6 +266,7 @@ describe('backup', () => {
           moneyEntries: [],
           debts: [],
           debtPayments: [],
+          countdowns: [],
         }),
       }),
       'session that cannot be read',
@@ -265,5 +274,45 @@ describe('backup', () => {
   ])('rejects bad input: %#', (json, message) => {
     expect(() => parseBackup(json)).toThrow(BackupError);
     expect(() => parseBackup(json)).toThrow(message);
+  });
+});
+
+describe('countdowns in backups', () => {
+  const empty = {
+    skills: [],
+    sessions: [],
+    library: [],
+    domains: [],
+    badHabits: [],
+    checkIns: [],
+    todos: [],
+    moneySections: [],
+    moneyEntries: [],
+    debts: [],
+    debtPayments: [],
+  };
+
+  it('round-trips a countdown and cleans what it cannot trust', () => {
+    const countdown = {
+      id: '9b2c4d6e-8f1a-4b3c-9d5e-7f9a1b3c5d7e',
+      title: '  Thesis\n defence ',
+      icon: '🎓',
+      color: 'not-a-colour',
+      day: '2026-12-15',
+      createdAt: 1,
+    };
+    const json = JSON.stringify({
+      ...createBackup({ ...empty, countdowns: [] }),
+      countdowns: [countdown],
+    });
+    expect(parseBackup(json).countdowns).toEqual([
+      { ...countdown, title: 'Thesis defence', color: 'cobalt' },
+    ]);
+  });
+
+  it('reads backups from before countdowns as having none', () => {
+    const old: Record<string, unknown> = { ...createBackup({ ...empty, countdowns: [] }) };
+    delete old.countdowns;
+    expect(parseBackup(JSON.stringify(old)).countdowns).toEqual([]);
   });
 });

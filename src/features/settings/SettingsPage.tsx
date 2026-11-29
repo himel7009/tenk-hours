@@ -49,6 +49,7 @@ export function SettingsPage() {
       moneyEntries,
       debts,
       debtPayments,
+      countdowns,
     } = useTrackerStore.getState();
     const backup = createBackup({
       skills,
@@ -62,6 +63,7 @@ export function SettingsPage() {
       moneyEntries,
       debts,
       debtPayments,
+      countdowns,
     });
     const blob = new Blob([JSON.stringify(backup, null, 2)], {
       type: 'application/json',

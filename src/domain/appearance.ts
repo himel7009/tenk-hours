@@ -6,7 +6,8 @@ import { SKILL_COLORS, isCustomColor, type NamedColor, type SkillColor } from '.
  * so a new item gets a colour and an emoji nothing else is using yet.
  */
 
-export type AppearanceKind = 'skill' | 'habit' | 'project' | 'domain' | 'badHabit' | 'section';
+export type AppearanceKind =
+  'skill' | 'habit' | 'project' | 'domain' | 'badHabit' | 'section' | 'countdown';
 
 export interface Look {
   icon: string;
@@ -593,6 +594,7 @@ const POOLS: Record<AppearanceKind, string[]> = {
     '🧊',
     '🔒',
   ],
+  countdown: ['⏳', '📅', '🎓', '📝', '🏁', '✈️', '🎉', '🎤', '💼', '🏆', '🎂', '🗓️'],
   section: [
     '💼',
     '👛',

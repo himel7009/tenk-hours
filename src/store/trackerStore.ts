@@ -28,6 +28,7 @@ import {
 } from '../domain/money';
 import type { ImportedSheet } from '../domain/moneyImport';
 import { cleanTodoTitle, cleanTodoUrl, type Todo, type TodoId } from '../domain/todos';
+import { cleanCountdownTitle, type Countdown, type CountdownId } from '../domain/countdowns';
 import {
   advancePomodoro as advancePomodoroPhase,
   startNextRound as startNextRoundOf,
@@ -64,7 +65,7 @@ import {
 } from '../sync/types';
 
 /** Bump when the persisted shape changes and add a step to `migrate`. */
-const STORAGE_VERSION = 16;
+const STORAGE_VERSION = 17;
 const STORAGE_KEY = 'tenk';
 
 /** Timer runs shorter than this are treated as accidental and not saved. */
@@ -107,6 +108,7 @@ interface TrackerState {
   moneyEntries: MoneyEntry[];
   debts: Debt[];
   debtPayments: DebtPayment[];
+  countdowns: Countdown[];
   activeTimer: ActiveTimer | null;
   theme: Theme;
   /** Per device, like the theme; never synced. */
@@ -200,6 +202,11 @@ interface TrackerActions {
   ) => void;
   deleteTodo: (id: TodoId) => void;
 
+  /** Adds a day to count down to; false if the title is empty. */
+  addCountdown: (input: CountdownInput) => boolean;
+  updateCountdown: (id: CountdownId, input: CountdownInput) => void;
+  deleteCountdown: (id: CountdownId) => void;
+
   /**
    * Gives anything that repeats an older item's icon or colour a new one.
    * Returns how many items changed.
@@ -244,6 +251,7 @@ interface TrackerActions {
       | 'moneyEntries'
       | 'debts'
       | 'debtPayments'
+      | 'countdowns'
     >,
   ) => void;
 
@@ -274,6 +282,7 @@ const initialState: TrackerState = {
   moneyEntries: [],
   debts: [],
   debtPayments: [],
+  countdowns: [],
   activeTimer: null,
   theme: 'system',
   surface: 'solid',
@@ -292,7 +301,8 @@ type PendingKey =
   | 'pendingMoneySections'
   | 'pendingMoneyEntries'
   | 'pendingDebts'
-  | 'pendingDebtPayments';
+  | 'pendingDebtPayments'
+  | 'pendingCountdowns';
 
 /** Records local changes for the next push. A no-op while used as a guest. */
 export type MoneySectionInput = Pick<MoneySection, 'name' | 'icon' | 'color' | 'carryOver'>;
@@ -302,6 +312,9 @@ export type MoneyEntryInput = Pick<
 >;
 
 export type TodoPlace = Pick<Todo, 'domainId' | 'skillId' | 'day'>;
+
+/** Everything about a countdown that its form sets. */
+export type CountdownInput = Pick<Countdown, 'title' | 'icon' | 'color' | 'day'>;
 
 /** A to-do sits in a domain or a skill, never both. */
 function onePlace(place: TodoPlace): TodoPlace {
@@ -690,6 +703,37 @@ export const useTrackerStore = create<TrackerStore>()(
           sync: markPending(state.sync, 'pendingTodos', [id], 'delete'),
         })),
 
+      addCountdown: (input) => {
+        const title = cleanCountdownTitle(input.title);
+        if (!title) return false;
+        const countdown: Countdown = {
+          ...input,
+          title,
+          id: crypto.randomUUID(),
+          createdAt: Date.now(),
+        };
+        set((state) => ({
+          countdowns: [...state.countdowns, countdown],
+          sync: markPending(state.sync, 'pendingCountdowns', [countdown.id], 'upsert'),
+        }));
+        return true;
+      },
+
+      updateCountdown: (id, input) => {
+        const title = cleanCountdownTitle(input.title);
+        if (!title) return;
+        set((state) => ({
+          countdowns: state.countdowns.map((c) => (c.id === id ? { ...c, ...input, title } : c)),
+          sync: markPending(state.sync, 'pendingCountdowns', [id], 'upsert'),
+        }));
+      },
+
+      deleteCountdown: (id) =>
+        set((state) => ({
+          countdowns: state.countdowns.filter((c) => c.id !== id),
+          sync: markPending(state.sync, 'pendingCountdowns', [id], 'delete'),
+        })),
+
       fixRepeatedLooks: () => {
         const state = get();
         const fixes = planLookFixes(
@@ -931,6 +975,7 @@ export const useTrackerStore = create<TrackerStore>()(
         moneyEntries,
         debts,
         debtPayments,
+        countdowns,
       }) =>
         set((state) => {
           // Restoring a backup replaces the account's data too: everything
@@ -947,6 +992,7 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingMoneySections', ids(state.moneySections), 'delete');
           sync = markPending(sync, 'pendingDebtPayments', ids(state.debtPayments), 'delete');
           sync = markPending(sync, 'pendingDebts', ids(state.debts), 'delete');
+          sync = markPending(sync, 'pendingCountdowns', ids(state.countdowns), 'delete');
           sync = markPending(sync, 'pendingSkills', ids(skills), 'upsert');
           sync = markPending(sync, 'pendingSessions', ids(sessions), 'upsert');
           sync = markPending(sync, 'pendingLibrary', ids(library), 'upsert');
@@ -958,6 +1004,7 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingMoneyEntries', ids(moneyEntries), 'upsert');
           sync = markPending(sync, 'pendingDebts', ids(debts), 'upsert');
           sync = markPending(sync, 'pendingDebtPayments', ids(debtPayments), 'upsert');
+          sync = markPending(sync, 'pendingCountdowns', ids(countdowns), 'upsert');
           return {
             skills,
             sessions,
@@ -970,6 +1017,7 @@ export const useTrackerStore = create<TrackerStore>()(
             moneyEntries,
             debts,
             debtPayments,
+            countdowns,
             activeTimer: null,
             sync,
           };
@@ -994,6 +1042,7 @@ export const useTrackerStore = create<TrackerStore>()(
               moneyEntries: [],
               debts: [],
               debtPayments: [],
+              countdowns: [],
               activeTimer: null,
               // The lock belonged to whoever used the device before.
               badHabitLock: null,
@@ -1011,6 +1060,7 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingMoneyEntries', ids(state.moneyEntries), 'upsert');
           sync = markPending(sync, 'pendingDebts', ids(state.debts), 'upsert');
           sync = markPending(sync, 'pendingDebtPayments', ids(state.debtPayments), 'upsert');
+          sync = markPending(sync, 'pendingCountdowns', ids(state.countdowns), 'upsert');
           return { sync };
         }),
 
@@ -1028,6 +1078,7 @@ export const useTrackerStore = create<TrackerStore>()(
             pendingMoneyEntries,
             pendingDebts,
             pendingDebtPayments,
+            pendingCountdowns,
           } = state.sync;
 
           const skills = new Map(state.skills.map((skill) => [skill.id, skill]));
@@ -1105,6 +1156,13 @@ export const useTrackerStore = create<TrackerStore>()(
             else debtPayments.set(row.id, row);
           }
 
+          const countdowns = new Map(state.countdowns.map((c) => [c.id, c]));
+          for (const { row, deleted } of changes.countdowns) {
+            if (pendingCountdowns[row.id]) continue;
+            if (deleted) countdowns.delete(row.id);
+            else countdowns.set(row.id, row);
+          }
+
           // A skill whose domain was deleted on another device stands alone.
           const ungrouped = [...skills.values()].map((skill) =>
             skill.domainId !== null && !domains.has(skill.domainId)
@@ -1120,6 +1178,7 @@ export const useTrackerStore = create<TrackerStore>()(
             // A bad habit deleted on another device takes its answers with it.
             checkIns: [...checkIns.values()].filter((c) => badHabits.has(c.habitId)),
             todos: [...todos.values()],
+            countdowns: [...countdowns.values()],
             moneySections: [...moneySections.values()],
             debts: [...debts.values()],
             // A debt deleted on another device takes its payments with it.
@@ -1162,6 +1221,7 @@ export const useTrackerStore = create<TrackerStore>()(
               state.sync.pendingDebtPayments,
               pushed.debtPayments,
             ),
+            pendingCountdowns: withoutAcknowledged(state.sync.pendingCountdowns, pushed.countdowns),
           },
         })),
 
@@ -1183,12 +1243,14 @@ export const useTrackerStore = create<TrackerStore>()(
         moneyEntries,
         debts,
         debtPayments,
+        countdowns,
         activeTimer,
         theme,
         surface,
         sync,
         badHabitLock,
       }) => ({
+        countdowns,
         skills,
         sessions,
         library,
@@ -1307,6 +1369,16 @@ export const useTrackerStore = create<TrackerStore>()(
         if (version === 14) {
           state.debts = (state.debts ?? []).map((debt) => ({ ...debt, inBudget: false }));
         }
+        // v16 predates countdowns; their own cursor starts empty so the first
+        // sync pulls any made on another device.
+        if (version < 17) {
+          state.countdowns = [];
+          state.sync = {
+            ...(state.sync ?? initialSyncState),
+            countdownCursor: null,
+            pendingCountdowns: {},
+          };
+        }
         // v13 predates debts.
         if (version < 14) {
           state.debts = [];
@@ -1349,6 +1421,7 @@ export function hasPendingChanges(sync: SyncState): boolean {
     sync.pendingMoneyEntries,
     sync.pendingDebts,
     sync.pendingDebtPayments,
+    sync.pendingCountdowns,
   ].some((pending) => Object.keys(pending).length > 0);
 }
 

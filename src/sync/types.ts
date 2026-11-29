@@ -1,6 +1,7 @@
 import type { Debt, DebtId, DebtPayment } from '../domain/debts';
 import type { MoneyEntry, MoneyEntryId, MoneySection, MoneySectionId } from '../domain/money';
 import type { Todo, TodoId } from '../domain/todos';
+import type { Countdown, CountdownId } from '../domain/countdowns';
 import type { BadHabit, BadHabitId, CheckIn } from '../domain/badHabits';
 import type { Domain, DomainId } from '../domain/domains';
 import type { LibraryItem, LibraryItemId } from '../domain/library';
@@ -34,6 +35,8 @@ export interface SyncState {
   todoCursor: string | null;
   /** The same for money sections and entries, which share one. */
   moneyCursor: string | null;
+  /** The same for countdowns. */
+  countdownCursor: string | null;
   /** Counter bumped on every local change while an account owns the data. */
   rev: number;
   pendingSkills: Record<SkillId, PendingChange>;
@@ -47,6 +50,7 @@ export interface SyncState {
   pendingMoneyEntries: Record<MoneyEntryId, PendingChange>;
   pendingDebts: Record<DebtId, PendingChange>;
   pendingDebtPayments: Record<string, PendingChange>;
+  pendingCountdowns: Record<CountdownId, PendingChange>;
 }
 
 export const initialSyncState: SyncState = {
@@ -57,6 +61,7 @@ export const initialSyncState: SyncState = {
   badHabitCursor: null,
   todoCursor: null,
   moneyCursor: null,
+  countdownCursor: null,
   rev: 0,
   pendingSkills: {},
   pendingSessions: {},
@@ -69,6 +74,7 @@ export const initialSyncState: SyncState = {
   pendingMoneyEntries: {},
   pendingDebts: {},
   pendingDebtPayments: {},
+  pendingCountdowns: {},
 };
 
 export interface RemoteRow<T> {
@@ -89,6 +95,7 @@ export interface RemoteChanges {
   moneyEntries: RemoteRow<MoneyEntry>[];
   debts: RemoteRow<Debt>[];
   debtPayments: RemoteRow<DebtPayment>[];
+  countdowns: RemoteRow<Countdown>[];
   /** Cursors to store for the next pull. */
   cursors: SyncCursors;
 }
@@ -100,6 +107,7 @@ export interface SyncCursors {
   badHabitCursor: string | null;
   todoCursor: string | null;
   moneyCursor: string | null;
+  countdownCursor: string | null;
 }
 
 export interface PushBatch {
@@ -125,6 +133,8 @@ export interface PushBatch {
   debtDeletes: DebtId[];
   debtPaymentUpserts: DebtPayment[];
   debtPaymentDeletes: string[];
+  countdownUpserts: Countdown[];
+  countdownDeletes: CountdownId[];
 }
 
 /** The revisions a push covered, so only unchanged entries are cleared. */
@@ -140,6 +150,7 @@ export interface PushedRevisions {
   moneyEntries: Record<MoneyEntryId, number>;
   debts: Record<DebtId, number>;
   debtPayments: Record<string, number>;
+  countdowns: Record<CountdownId, number>;
 }
 
 /**

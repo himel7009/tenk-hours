@@ -21,6 +21,7 @@ import { SkillFormDialog } from '../skills/SkillFormDialog';
 import styles from './HomePage.module.css';
 import { DayCard, YearCard } from './TimeCards';
 import { RoutineCard } from '../routine/RoutineCard';
+import { CountdownCard } from '../countdowns/CountdownCard';
 import { useTodoBoard } from '../progress/useTodos';
 import { TodayTab } from './TodayTab';
 import { TodayCard } from './TodayCard';
@@ -180,6 +181,7 @@ export function HomePage() {
           <div className={styles.today}>
             <TodayCard dashboard={dashboard} today={today} />
           </div>
+          <CountdownCard />
           <RoutineCard />
           <div className={styles.insights}>
             <HoursCalendar byDay={overallActivity} today={today} />

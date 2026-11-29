@@ -21,7 +21,7 @@ import { useTodoBoard, useTodoTargets } from '../progress/useTodos';
 import formStyles from '../skills/SkillFormDialog.module.css';
 import { placeOf } from './todoPlace';
 
-/** Rename a to-do, move it to another domain or skill, or plan it for another day. */
+/** Rename a to-do, move it to another skill, or change its deadline or link. */
 export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: () => void }) {
   const targets = useTodoTargets(item.target);
   const updateTodo = useTrackerStore((state) => state.updateTodo);
@@ -31,8 +31,6 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
 
   const [title, setTitle] = useState(item.todo.title);
   const [targetKey, setTargetKey] = useState(item.target.key);
-  // An open to-do is edited from where it shows now; a done one keeps its day.
-  const [day, setDay] = useState(item.todo.done ? item.todo.day : item.due);
   const [deadline, setDeadline] = useState<DayKey | null>(item.todo.deadline ?? null);
   const [link, setLink] = useState(item.todo.url ?? '');
   const [linkError, setLinkError] = useState(false);
@@ -50,12 +48,20 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
     }
     if (blocker) return;
     const target = targets.find((t) => t.key === targetKey) ?? GENERAL;
-    const moved = day !== item.due || targetKey !== item.target.key;
+    // There is no day to pick: to-dos live on today's list and move on by the
+    // routine. A new place starts it afresh today; otherwise its first day is
+    // kept (the history reads it), except one left in the future by the old
+    // Day field, which comes back to today so it cannot go missing.
+    const moved = targetKey !== item.target.key;
+    const day = item.todo.done
+      ? item.todo.day
+      : moved || item.todo.day > today
+        ? today
+        : item.todo.day;
     updateTodo(item.todo.id, {
       title,
       ...placeOf(target),
-      // Moving resets the plan; leaving it alone keeps the history of misses.
-      day: moved ? day : item.todo.day,
+      day,
       deadline,
       url,
     });
@@ -95,7 +101,7 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
                 <option value={GENERAL.key}>
                   {GENERAL.icon} {GENERAL.name}
                 </option>
-                {groupTodoTargets(targets, day, item.target.key).map((group) => (
+                {groupTodoTargets(targets, today, item.target.key).map((group) => (
                   <optgroup key={group.label} label={group.label}>
                     {group.targets.map((target) => (
                       <option key={target.key} value={target.key}>
@@ -109,19 +115,6 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
                   </optgroup>
                 ))}
               </Select>
-            )}
-          </Field>
-          <Field label="Day">
-            {(id) => (
-              <Input
-                id={id}
-                type="date"
-                value={day}
-                disabled={item.todo.done}
-                onChange={(event) => {
-                  setDay(event.target.value || day);
-                }}
-              />
             )}
           </Field>
         </div>

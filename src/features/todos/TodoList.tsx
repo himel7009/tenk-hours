@@ -186,8 +186,15 @@ export function TodoList() {
         </div>
         {blocker ? (
           <p className={styles.blocked} role="status">
-            {target.name} has an overdue to-do, “{blocker.todo.title}”. Tick it off or delete it
-            before adding another here.
+            {target.name} has an overdue to-do, “{blocker.todo.title}”. Tick it off, delete it or
+            give it a later deadline before adding another here.{' '}
+            <button
+              type="button"
+              className={styles.blockedOpen}
+              onClick={() => setEditing(blocker)}
+            >
+              Open it
+            </button>
           </p>
         ) : (
           <p className={styles.addHint}>

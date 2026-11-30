@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
+import { LinkIcon } from '../../components/LinkIcon';
 import {
   GENERAL,
   groupTodoTargets,
@@ -177,7 +178,7 @@ export function TodoList() {
               aria-label="Add a link"
               onClick={() => setLink('')}
             >
-              🔗 Link
+              <LinkIcon /> Link
             </Button>
           )}
           <Button type="submit" size="sm" disabled={draft.trim() === '' || Boolean(blocker)}>
@@ -391,7 +392,7 @@ function TodoItem({
           aria-label={`Open the link for ${todo.title}, ${linkSite(todo.url)}, in a new tab`}
           title={todo.url}
         >
-          <span aria-hidden="true">🔗</span> {linkSite(todo.url)}
+          <LinkIcon /> {linkSite(todo.url)}
         </a>
       )}
       <button

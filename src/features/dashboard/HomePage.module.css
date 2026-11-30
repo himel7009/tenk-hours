@@ -5,7 +5,7 @@
 
 .welcomeTitle {
   font-size: clamp(var(--text-2xl), 7vw, var(--text-3xl));
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
 }

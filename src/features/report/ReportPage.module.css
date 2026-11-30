@@ -14,7 +14,7 @@
 
 .heading {
   font-size: clamp(var(--text-2xl), 7vw, var(--text-3xl));
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
 }
@@ -138,7 +138,7 @@
   margin-top: var(--space-1);
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -176,7 +176,7 @@
 .heroFigure {
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 0.95;
 }
@@ -265,7 +265,7 @@
 
 .day[data-today='true'] .dayLabel {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Past periods side by side; pick one to open it. */
@@ -327,7 +327,7 @@
 .trendBar[data-selected='true'] .trendValue,
 .trendBar[data-selected='true'] .trendLabel {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .breakdown {
@@ -393,7 +393,7 @@
 .libraryPercent {
   color: var(--skill);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .libraryFoot {
@@ -491,7 +491,7 @@
 }
 
 .time {
-  font-weight: 650;
+  font-weight: 600;
   text-align: right;
 }
 

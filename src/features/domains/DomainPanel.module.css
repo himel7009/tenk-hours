@@ -42,7 +42,7 @@
 
 .total strong {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .streak {
@@ -128,7 +128,7 @@
 
 .today {
   font-size: var(--text-sm);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .streakLine {
@@ -154,7 +154,7 @@
   margin-left: var(--space-1);
   color: var(--ink);
   font-size: var(--text-sm);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .plan {
@@ -226,7 +226,7 @@
   background: var(--skill);
   color: var(--on-ink);
   font-size: var(--text-xs);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .toggle {

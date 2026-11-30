@@ -68,7 +68,12 @@ export function YearCard() {
       </div>
       <ol className={styles.months} aria-hidden="true">
         {monthFractions(now).map((filled, month) => (
-          <li key={month} className={styles.month}>
+          // Gone months are quiet; only the month under way takes the accent.
+          <li
+            key={month}
+            className={styles.month}
+            data-current={(filled > 0 && filled < 1) || undefined}
+          >
             <span className={styles.monthBar}>
               <span className={styles.monthFill} style={{ height: `${filled * 100}%` }} />
             </span>

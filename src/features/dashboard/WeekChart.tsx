@@ -47,7 +47,9 @@ export function WeekChart({ dashboard, today }: WeekChartProps) {
           const x = index * slot + (slot - BAR_WIDTH) / 2;
           let top = PLOT_HEIGHT;
           return (
-            <g key={bar.day}>
+            // Today's bar keeps its skills' full colours; earlier days are
+            // muted, so the chart has one thing that leads.
+            <g key={bar.day} data-today={bar.day === today || undefined}>
               <rect
                 x={x}
                 y={0}

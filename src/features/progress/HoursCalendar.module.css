@@ -16,6 +16,10 @@
   box-shadow: var(--glass-edge, none);
 }
 
+:global(:root[data-surface='glass']) .day[data-level='6'] {
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--heat) 70%, transparent);
+}
+
 :global(:root[data-surface='glass']) .card {
   --heat: #8b3fc2;
   --heat-top: var(--aurora);
@@ -100,7 +104,7 @@
 .totals dd {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---- The month ---- */
@@ -136,7 +140,6 @@
   background: var(--cell-empty);
   font-size: var(--text-xs);
   line-height: 1;
-  transition: transform 120ms ease;
 }
 
 .date {
@@ -146,7 +149,7 @@
 
 .amount {
   align-self: flex-end;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -174,7 +177,8 @@
 /* Ten hours or more: full strength, with a glow. */
 .day[data-level='6'] {
   background: var(--heat-top);
-  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--heat) 70%, transparent);
+  /* Solid marks it with a ring; only Glass lets it glow. */
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
 .day:is([data-level='4'], [data-level='5'], [data-level='6']) :is(.date, .amount) {
@@ -304,10 +308,4 @@
   background: var(--fill);
   box-shadow: var(--fill-edge, none);
   color: var(--on-fill);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .day[data-level]:hover {
-    transform: scale(1.06);
-  }
 }

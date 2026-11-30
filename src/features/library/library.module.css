@@ -9,7 +9,7 @@
 
 .heading {
   font-size: clamp(var(--text-2xl), 7vw, var(--text-3xl));
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
 }
@@ -114,7 +114,7 @@
   color: var(--skill);
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-align: right;
 }
@@ -153,7 +153,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -303,7 +303,7 @@
 
 .next strong {
   color: var(--skill);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---- Deadlines ---- */

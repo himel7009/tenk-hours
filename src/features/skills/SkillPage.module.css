@@ -22,7 +22,7 @@
 
 .title {
   font-size: clamp(var(--text-2xl), 8vw, var(--text-3xl));
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
   overflow-wrap: anywhere;
@@ -36,7 +36,7 @@
 
 .total strong {
   color: var(--skill);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .columns {
@@ -139,7 +139,7 @@
   color: var(--ink);
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }

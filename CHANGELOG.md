@@ -2,6 +2,10 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-11-30
+
+- **A calmer, more deliberate look.** A polish pass guided by [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky: lighter headings and figures, quiet tab counts, one highlight per chart (this month on the year card, today in the 7-day chart), a drawn link icon instead of an emoji, and no hover zoom or glow on the hours calendar in Solid. Your skill emojis and the Glass style stay as they were.
+
 ## 2026-11-29
 
 - **A new home layout.** The long left column is gone. Today and Countdowns sit side by side at the top, the week, hours calendar and time cards share the next row, the year map follows, and the tabs get the full width. Nothing scrolls inside a column any more. Today's goals spread across columns, and names no longer break letter by letter.

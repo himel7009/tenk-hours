@@ -49,6 +49,15 @@ data-surface>`, `styles/glass.css`, plus `:global(:root[data-surface='glass'])`
   panel or filled control should follow the same tokens. Glass is skipped
   where blur is unsupported or the system asks for reduced transparency.
 - UI copy is plain sentence case. Buttons say what they do ("Save changes").
+- Design rules from a polish pass guided by unslop (Damir Sokolovsky,
+  github.com/heydamir/unslop, CC BY 4.0), applied 2026-11-30 to the Solid
+  style and shared parts at the user's choice; the Glass style and the
+  items' own emojis are the user's and stay. Weights 400 to 600, never 700+
+  (hierarchy from size and colour). One thing leads in each chart: the year
+  card lights only the month under way, the 7-day chart shows only today's
+  bar in full colour. Counts are quiet figures, not pills, unless something
+  is waiting. No emoji as UI decoration (the link mark is `LinkIcon`). No
+  hover scaling or looping motion. Glows only in Glass.
 - Names wrap (`overflow-wrap: anywhere`); never cut user text off with an
   ellipsis. The running timer bar alone clamps to two lines. In a grid or
   flex row beside other columns, `anywhere` lets the name column shrink to

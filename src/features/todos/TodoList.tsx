@@ -13,9 +13,12 @@ import {
   targetKindName,
   TODO_TITLE_MAX,
   type PlannedTodo,
+  type TodoBoard,
   type TodoTarget,
 } from '../../domain/todos';
 import { daysBetween, type DayKey } from '../../domain/dates';
+import { countByPlace, filterTodos, groupByDeadline, type TodoView } from '../../domain/todoFind';
+import { usePersistentState } from '../../components/usePersistentState';
 import { useTrackerStore } from '../../store/trackerStore';
 import { useToday } from '../progress/useNow';
 import { useTodoBoard, useTodoTargets } from '../progress/useTodos';
@@ -52,6 +55,14 @@ export function TodoList() {
   const [showDone, setShowDone] = useState(false);
   const [editing, setEditing] = useState<PlannedTodo | null>(null);
   const [history, setHistory] = useState(false);
+  // Finding a to-do in a long day: search, one place, by place or deadline.
+  const [query, setQuery] = useState('');
+  const [placeKey, setPlaceKey] = useState<string | null>(null);
+  const [view, setView] = usePersistentState<TodoView>('tenk.todoView', 'place');
+  // Folded sections, by key, joined with spaces (keys never hold one).
+  const [foldedText, setFoldedText] = usePersistentState<string>('tenk.todoFolded', '');
+  const folded = new Set(foldedText.split(' ').filter(Boolean));
+  const setFolded = (keys: Set<string>) => setFoldedText([...keys].join(' '));
 
   // New to-dos are for today; one not done comes back on its next routine day.
   const day = today;
@@ -216,30 +227,18 @@ export function TodoList() {
             : 'Nothing for today. Write down what you want to get done, and pick its skill.'}
         </p>
       ) : (
-        // A long day scrolls inside the card rather than pushing the page down.
-        <div
-          className={styles.todayList}
-          tabIndex={0}
-          aria-label="Today's to-dos"
-          data-long={board.todayItems.length > 6 || undefined}
-        >
-          {board.today.map(({ target: place, items }) => (
-            // One place's to-dos together, under its name; places come in
-            // order of their nearest deadline.
-            <section
-              key={place.key}
-              className={styles.todayGroup}
-              data-color={place.color ?? undefined}
-            >
-              <PlaceTag target={place} />
-              <ul className={styles.items}>
-                {items.map((item) => (
-                  <TodoItem key={item.todo.id} item={item} onEdit={() => setEditing(item)} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <TodayView
+          board={board}
+          query={query}
+          onQuery={setQuery}
+          placeKey={placeKey}
+          onPlace={setPlaceKey}
+          view={view}
+          onView={setView}
+          folded={folded}
+          onFolded={setFolded}
+          onEdit={setEditing}
+        />
       )}
 
       {unplanned.length > 0 && (
@@ -282,6 +281,255 @@ export function TodoList() {
       {editing && <TodoEditDialog item={editing} onClose={() => setEditing(null)} />}
       {history && <TodoHistoryDialog onClose={() => setHistory(false)} />}
     </section>
+  );
+}
+
+interface Section {
+  key: string;
+  head: ReactNode;
+  /** Its place's colour, for the mark beside the head. */
+  color?: string;
+  items: PlannedTodo[];
+  /** Name each to-do's place above its title (when sections are not places). */
+  placeTags?: boolean;
+  showWhen?: boolean;
+}
+
+/**
+ * Today's list with ways to find a to-do in it: a search (titles, places and
+ * link sites), a filter to one place, grouping by place or by deadline, and
+ * sections that fold away. While searching, open to-dos waiting for a later
+ * routine day are listed too, so nothing written down is out of reach.
+ */
+function TodayView({
+  board,
+  query,
+  onQuery,
+  placeKey,
+  onPlace,
+  view,
+  onView,
+  folded,
+  onFolded,
+  onEdit,
+}: {
+  board: TodoBoard;
+  query: string;
+  onQuery: (query: string) => void;
+  placeKey: string | null;
+  onPlace: (key: string | null) => void;
+  view: TodoView;
+  onView: (view: TodoView) => void;
+  folded: Set<string>;
+  onFolded: (keys: Set<string>) => void;
+  onEdit: (item: PlannedTodo) => void;
+}) {
+  const total = board.todayItems.length;
+  const places = countByPlace(board.todayItems);
+  // A filter to a place that has since emptied falls back to every place.
+  const place = places.some((p) => p.target.key === placeKey) ? placeKey : null;
+  const searching = query.trim() !== '';
+  const finding = searching || place !== null;
+  const filter = { query, placeKey: place };
+  const shown = new Set(filterTodos(board.todayItems, filter));
+  const later = searching ? filterTodos(board.upcoming, filter) : [];
+  // Long lists get the finding tools; a short one is easy to read as it is.
+  const tools = total + board.upcoming.length > 4;
+
+  const sections: Section[] =
+    view === 'deadline'
+      ? groupByDeadline(board.todayItems.filter((item) => shown.has(item))).map((section) => ({
+          key: `due:${section.bucket}`,
+          head: (
+            <span className={styles.sectionName} data-bucket={section.bucket}>
+              {section.label}
+            </span>
+          ),
+          items: section.items,
+          placeTags: true,
+        }))
+      : board.today
+          .map(({ target, items }) => ({
+            key: target.key,
+            head: <PlaceTag target={target} />,
+            color: target.color ?? undefined,
+            items: items.filter((item) => shown.has(item)),
+          }))
+          .filter((section) => section.items.length > 0);
+  if (later.length > 0) {
+    sections.push({
+      key: 'later',
+      head: <span className={styles.sectionName}>On a later routine day</span>,
+      items: later,
+      showWhen: true,
+    });
+  }
+
+  // Searching opens every section, so a match is never hidden in a fold.
+  const isFolded = (key: string) => !finding && folded.has(key);
+  const anyOpen = sections.some((section) => !folded.has(section.key));
+  const toggle = (key: string) => {
+    const next = new Set(folded);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    onFolded(next);
+  };
+  const foldAll = () => {
+    const next = new Set(folded);
+    for (const section of sections) {
+      if (anyOpen) next.add(section.key);
+      else next.delete(section.key);
+    }
+    onFolded(next);
+  };
+  const matches = shown.size + later.length;
+
+  return (
+    <>
+      {tools && (
+        <div className={styles.finder}>
+          <div className={styles.finderRow}>
+            <label className={styles.search}>
+              <span className="visually-hidden">Find a to-do</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5 14 14" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                placeholder="Find a to-do"
+                autoComplete="off"
+                onChange={(event) => onQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') onQuery('');
+                }}
+              />
+            </label>
+            <div className={styles.views} role="group" aria-label="Group to-dos">
+              {(
+                [
+                  ['place', 'By place'],
+                  ['deadline', 'By deadline'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={styles.view}
+                  aria-pressed={view === value}
+                  onClick={() => onView(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {!finding && sections.length > 1 && (
+              <button type="button" className={styles.foldAll} onClick={foldAll}>
+                {anyOpen ? 'Collapse all' : 'Expand all'}
+              </button>
+            )}
+          </div>
+          {places.length > 1 && (
+            <div className={styles.chips} role="group" aria-label="Show one place">
+              <button
+                type="button"
+                className={styles.chip}
+                aria-pressed={place === null}
+                onClick={() => onPlace(null)}
+              >
+                All <span className="tabular">{total}</span>
+              </button>
+              {places.map(({ target, count }) => (
+                <button
+                  key={target.key}
+                  type="button"
+                  className={styles.chip}
+                  data-color={target.color ?? undefined}
+                  aria-pressed={place === target.key}
+                  onClick={() => onPlace(place === target.key ? null : target.key)}
+                >
+                  <span aria-hidden="true">{target.icon}</span> {target.name}{' '}
+                  <span className="tabular">{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {finding && (
+            <p className={`tabular ${styles.findStatus}`} role="status">
+              {matches === 0
+                ? searching
+                  ? `No to-do matches “${query.trim()}”.`
+                  : 'Nothing here.'
+                : `${matches} found`}{' '}
+              <button
+                type="button"
+                className={styles.blockedOpen}
+                onClick={() => {
+                  onQuery('');
+                  onPlace(null);
+                }}
+              >
+                Show all
+              </button>
+            </p>
+          )}
+        </div>
+      )}
+
+      {sections.length > 0 && (
+        // A long day scrolls inside the card rather than pushing the page down.
+        <div
+          className={styles.todayList}
+          tabIndex={0}
+          aria-label="Today's to-dos"
+          data-long={matches > 6 || undefined}
+        >
+          {sections.map((section) => {
+            const closed = isFolded(section.key);
+            return (
+              <section
+                key={section.key}
+                className={styles.todayGroup}
+                data-color={section.color}
+                data-folded={closed || undefined}
+              >
+                <div className={styles.groupHead}>
+                  <button
+                    type="button"
+                    className={styles.groupToggle}
+                    aria-expanded={!closed}
+                    onClick={() => toggle(section.key)}
+                    disabled={finding}
+                    title={closed ? 'Show these to-dos' : 'Hide these to-dos'}
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4 6l4 4 4-4" />
+                    </svg>
+                    <span className="visually-hidden">{closed ? 'Show' : 'Hide'}</span>
+                  </button>
+                  {section.head}
+                  <span className={`tabular ${styles.groupCount}`}>{section.items.length}</span>
+                </div>
+                {!closed && (
+                  <ul className={styles.items}>
+                    {section.items.map((item) => (
+                      <TodoItem
+                        key={item.todo.id}
+                        item={item}
+                        onEdit={() => onEdit(item)}
+                        placeTag={section.placeTags}
+                        showWhen={section.showWhen}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </>
   );
 }
 

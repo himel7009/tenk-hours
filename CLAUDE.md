@@ -59,7 +59,10 @@ data-surface>`, `styles/glass.css`, plus `:global(:root[data-surface='glass'])`
   is waiting. No emoji as UI decoration (the link mark is `LinkIcon`). No
   hover scaling or looping motion. Glows only in Glass.
 - Names wrap (`overflow-wrap: anywhere`); never cut user text off with an
-  ellipsis. The running timer bar alone clamps to two lines. In a grid or
+  ellipsis. Cards keep the name off any row it shares with buttons: the
+  skill and bad habit cards put the icon and the corner shortcuts on the top
+  row and the name full width below (until 2026-12-07 a 6rem padding for the
+  shortcuts left long names a one-word column). The running timer bar alone clamps to two lines. In a grid or
   flex row beside other columns, `anywhere` lets the name column shrink to
   one letter, so use `overflow-wrap: break-word` with a
   `minmax(min-content, 1fr)` column there (the Today card's goal rows).
@@ -268,6 +271,15 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   link beside the edit button (never inside it), opening in a new tab.
 - Today's list scrolls inside its card (`todayList`, about eight rows) so a
   long day does not push the rest of the Today tab down.
+- Finding a to-do (since 2026-12-07, `domain/todoFind.ts`, `TodayView` in
+  `TodoList`): with more than four open to-dos, a search (every word must
+  appear in the title, place name or link site, accents ignored), chips to
+  show one place, and By place / By deadline (`groupByDeadline`: past its
+  deadline, today, soon, later, none). Sections fold (`tenk.todoFolded`,
+  per browser) and the view is `tenk.todoView`. Searching opens every
+  section and also lists matching open to-dos waiting for a later routine
+  day ("On a later routine day", with that day); this is the only place
+  `upcoming` is shown, so it is a way to find a to-do, not a Coming up list.
 - The history (`buildTodoHistory`) reads `doneAt` and those planned days: what
   was done each day and what was planned but moved on. Done to-dos are kept,
   not cleared. A to-do whose domain or skill is deleted becomes General.

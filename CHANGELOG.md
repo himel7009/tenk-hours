@@ -2,6 +2,11 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-07
+
+- **Find a to-do in a long day.** Above today's list: a search box (matches the title, its skill, habit or project, and the link's site; Esc clears it), a row of chips to show one place at a time, and a switch between **By place** and **By deadline** (past its deadline, due today, due in the next few days, due later, no deadline). Each group folds away with its arrow, or all at once with **Collapse all**, and stays folded on this device. While you search, open to-dos waiting for a later routine day turn up too, with the day they come back.
+- **Skill cards read cleanly.** Long names like "Competitive Programming" no longer break letter by letter into a narrow column: the icon and the streak, edit and delete buttons share the top row, and the name gets the card's full width below. The hours now lead the card in large type ("1.5 of 10,000 hours"), with a slimmer progress bar. Bad habit cards follow the same layout.
+
 ## 2026-11-30
 
 - **A calmer, more deliberate look.** A polish pass guided by [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky: lighter headings and figures, quiet tab counts, one highlight per chart (this month on the year card, today in the 7-day chart), a drawn link icon instead of an emoji, and no hover zoom or glow on the hours calendar in Solid. Your skill emojis and the Glass style stay as they were.

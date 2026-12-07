@@ -18,16 +18,19 @@
 }
 
 .main {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
   text-decoration: none;
 }
 
-/* The emoji sits on a tile tinted with the tracker's own colour. */
+/* The emoji sits on a tile tinted with the tracker's own colour. It shares
+   the top row with the shortcuts, so the name below has the full width. */
 .icon {
   display: grid;
+  flex: none;
   place-items: center;
   width: 3rem;
   height: 3rem;
@@ -37,32 +40,65 @@
   line-height: 1;
 }
 
+.main > .icon {
+  margin-bottom: var(--space-1);
+}
+
 .heading {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
-  /* Room for the streak, edit and delete shortcuts in the corner. */
-  padding-right: 6rem;
 }
 
 .name {
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.02em;
-  /* Long names wrap onto the next line instead of being cut off. */
+  /* Long names wrap between words; only a word wider than the card breaks. */
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.headline {
+.main:hover .name {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--skill) 60%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.main:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* The card's one large figure: hours for a skill, today for a habit, all
+   time for a project. Its unit stays small and quiet beside it. */
+.figureLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin-top: var(--space-2);
   color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 
+.figure {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
 .bar {
-  grid-column: 1 / -1;
-  height: 8px;
-  margin-top: var(--space-2);
+  height: 6px;
+  margin-top: var(--space-1);
   border-radius: 999px;
   background: var(--cell-empty);
 }
@@ -75,7 +111,6 @@
 }
 
 .caption {
-  grid-column: 1 / -1;
   color: var(--ink-soft);
   font-size: var(--text-xs);
 }
@@ -98,7 +133,8 @@
 
 .shortcuts {
   position: absolute;
-  top: var(--space-3);
+  /* Centred on the 3rem icon tile beside it. */
+  top: calc(var(--space-4) + 0.5rem);
   right: var(--space-3);
   display: flex;
   gap: 2px;

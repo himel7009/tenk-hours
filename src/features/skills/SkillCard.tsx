@@ -26,7 +26,10 @@ interface SkillCardProps {
 }
 
 interface CardSummary {
-  headline: string;
+  /** The one figure that leads the card, set large. */
+  figure: string;
+  /** What the figure is, in small type beside it. */
+  unit: string;
   /** How full the bar is, or null for no bar. */
   fraction: number | null;
   caption: string;
@@ -38,7 +41,8 @@ function summarizeSkill(skill: Skill, progress: Progress): CardSummary {
   const milestone = progress.nextMilestoneHours ?? skill.targetHours;
   const fraction = Math.min(1, progress.loggedMinutes / (milestone * 60));
   return {
-    headline: `${formatHours(progress.loggedMinutes)} of ${skill.targetHours.toLocaleString()} hours`,
+    figure: formatHours(progress.loggedMinutes),
+    unit: `of ${skill.targetHours.toLocaleString()} hours`,
     fraction,
     caption:
       progress.nextMilestoneHours === null
@@ -51,13 +55,13 @@ function summarizeSkill(skill: Skill, progress: Progress): CardSummary {
 function summarizeHabit(skill: Skill, progress: Progress): CardSummary {
   const remaining = skill.dailyGoalMinutes - progress.minutesToday;
   return {
-    headline: `${formatDuration(progress.minutesToday)} of ${formatDuration(skill.dailyGoalMinutes)} today`,
+    figure: formatDuration(progress.minutesToday),
+    unit: `of ${formatDuration(skill.dailyGoalMinutes)} today`,
     fraction: Math.min(1, progress.minutesToday / skill.dailyGoalMinutes),
     caption: remaining <= 0 ? 'Done for today' : `${formatDuration(remaining)} to go today`,
   };
 }
 
-/** One skill or habit on the home page: where it stands and a way to start. */
 /** Projects just add up time: no target, no goal, so no bar. */
 function summarizeProject(progress: Progress, today: DayKey): CardSummary {
   const { weekMinutes, lastDay } = projectStats(progress.byDay, today);
@@ -68,7 +72,8 @@ function summarizeProject(progress: Progress, today: DayKey): CardSummary {
         ? 'Worked on today'
         : `Last worked on ${formatDay(lastDay, today)}`;
   return {
-    headline: `${formatDuration(progress.loggedMinutes)} in all`,
+    figure: formatDuration(progress.loggedMinutes),
+    unit: 'in all',
     fraction: null,
     caption: weekMinutes > 0 ? `${formatDuration(weekMinutes)} this week. ${last}.` : `${last}.`,
   };
@@ -120,7 +125,7 @@ export function SkillCard({ skill, showDomain = false }: SkillCardProps) {
     deleteSkill(skill.id);
     toast(`Deleted ${skill.name}`);
   };
-  const { headline, fraction, caption } =
+  const { figure, unit, fraction, caption } =
     skill.kind === 'habit'
       ? summarizeHabit(skill, progress)
       : skill.kind === 'project'
@@ -129,6 +134,8 @@ export function SkillCard({ skill, showDomain = false }: SkillCardProps) {
 
   return (
     <li className={styles.card} data-color={skill.color}>
+      {/* Icon and shortcuts share the top row, so the name below gets the
+          card's full width and long names wrap between words. */}
       <Link to={`/skills/${skill.id}`} className={styles.main}>
         <span className={styles.icon} aria-hidden="true">
           {skill.icon}
@@ -140,7 +147,9 @@ export function SkillCard({ skill, showDomain = false }: SkillCardProps) {
               {domain.icon} {domain.name}
             </span>
           )}
-          <span className={`tabular ${styles.headline}`}>{headline}</span>
+        </span>
+        <span className={`tabular ${styles.figureLine}`}>
+          <span className={styles.figure}>{figure}</span> <span>{unit}</span>
         </span>
         {fraction !== null && (
           <span className={styles.bar} aria-hidden="true">

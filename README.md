@@ -3,10 +3,10 @@
 > **Track the hours you put into a skill on the way to 10,000, and the habits you keep every day.**
 
 [![Deploy](https://github.com/himel7009/tenk-hours/actions/workflows/deploy.yml/badge.svg)](https://github.com/himel7009/tenk-hours/actions/workflows/deploy.yml)
-[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://himel7009.github.io/tenk-hours/)
+[![Live Demo](https://img.shields.io/badge/demo-online-brightgreen.svg)](https://tenk-hours.netlify.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[✨ Open Tenk ✨](https://himel7009.github.io/tenk-hours/)**
+**[✨ Open Tenk ✨](https://tenk-hours.netlify.app/)**
 
 Tenk is a web app and installable PWA for getting seriously good at things. Add a skill, group related skills under a domain, keep daily habits, and time every session with a countdown timer. Each skill fills a grid of 10,000 squares hour by hour, every skill, habit and domain can keep its own streak, and a weekly routine sets which days you work on what. A Library keeps your place in the books and courses you are working through, and the ones you want to take up next. Books, courses and to-dos can carry an optional deadline with a countdown, and the whole app can switch to a frosted glass style.
 
@@ -165,9 +165,9 @@ Setup takes about 15 minutes: see [`docs/cloud-setup.md`](docs/cloud-setup.md).
 
 ## 🌐 Deployment
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) lints, tests, builds and deploys to GitHub Pages on every push to `main`. Database migrations in `supabase/migrations/` are applied to the Supabase project before the code that needs them is pushed.
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) lints, tests and builds every push and pull request. On every push to `main`, Netlify builds and publishes the site (settings in [`netlify.toml`](netlify.toml)), and the workflow still deploys a copy to GitHub Pages at https://himel7009.github.io/tenk-hours/. Database migrations in `supabase/migrations/` are applied to the Supabase project before the code that needs them is pushed.
 
-Live: **[https://himel7009.github.io/tenk-hours/](https://himel7009.github.io/tenk-hours/)**
+Live: **[https://tenk-hours.netlify.app/](https://tenk-hours.netlify.app/)**
 
 ---
 

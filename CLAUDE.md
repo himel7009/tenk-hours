@@ -3,7 +3,10 @@
 A 10,000-hours skill tracker with daily habits. React 19 + TypeScript + Vite, Zustand for state,
 CSS Modules for styling, Vitest for tests. Deployed to GitHub Pages at
 https://himel7009.github.io/tenk-hours/ by `.github/workflows/deploy.yml` on
-every push to `main`. Optional accounts and sync run on Supabase.
+every push to `main`, and to Netlify at https://tenk-hours.netlify.app/
+(settings in `netlify.toml`, Supabase variables in the Netlify project). The
+relative `base` and hash routing let one build work on both. Optional
+accounts and sync run on Supabase.
 
 ## Commands
 

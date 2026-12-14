@@ -1,0 +1,17 @@
+# Netlify build settings. Node comes from .nvmrc.
+# The app uses a relative base and hash routing, so it needs no base path
+# change and no SPA redirect rule.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # The Supabase URL and publishable key are meant to ship to browsers (see
+  # src/sync/supabaseClient.ts), so the secrets scanner should not flag them.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY"
+
+# The service worker must never be served from cache, or phones keep old versions.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

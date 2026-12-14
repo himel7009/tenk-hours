@@ -22,8 +22,9 @@ one-time setup. The free tier is enough.
 Under **Authentication → URL Configuration**:
 
 - **Site URL**: `https://himel7009.github.io/tenk-hours/`
-- **Redirect URLs**: add `https://himel7009.github.io/tenk-hours/` and, for
-  local development, `http://localhost:5173/`
+- **Redirect URLs**: add `https://himel7009.github.io/tenk-hours/`,
+  `https://tenk-hours.netlify.app/` (Netlify) and, for local development,
+  `http://localhost:5173/`
 
 Email and password sign-in is on by default. Under **Authentication → Sign In /
 Providers → Email**, keep **Confirm email** on and set the minimum password

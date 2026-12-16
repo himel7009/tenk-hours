@@ -2,6 +2,11 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-16
+
+- **Privacy and your data.** A new page, linked at the foot of every page, on the sign-in page and in Settings, says in plain words what Tenk keeps, where it is stored, who can see it (other users never can), what Tenk never does (no ads, no tracking, no selling) and how to download or delete everything. It ends with a short disclaimer.
+- **What you can do with Tenk.** A guide to thirteen ways to use Tenk, each with an example and where to find it, plus a two-minute start.
+
 ## 2026-12-07
 
 - **Find a to-do in a long day.** Above today's list: a search box (matches the title, its skill, habit or project, and the link's site; Esc clears it), a row of chips to show one place at a time, and a switch between **By place** and **By deadline** (past its deadline, due today, due in the next few days, due later, no deadline). Each group folds away with its arrow, or all at once with **Collapse all**, and stays folded on this device. While you search, open to-dos waiting for a later routine day turn up too, with the day they come back.

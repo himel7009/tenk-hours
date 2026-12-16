@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { Toast } from '../components/Toast';
 import { SyncIndicator } from '../features/account/SyncIndicator';
 import { RunningTimerBar } from '../features/timer/RunningTimerBar';
@@ -45,6 +45,11 @@ export function AppLayout() {
       <main className={styles.main}>
         <Outlet />
       </main>
+
+      <footer className={styles.footer}>
+        <Link to="/guide">What you can do</Link>
+        <Link to="/privacy">Privacy and your data</Link>
+      </footer>
 
       <Toast />
     </div>

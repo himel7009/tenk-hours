@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
+import { Link } from 'react-router';
 import { Button } from '../../components/Button';
 import { BackupError, createBackup, parseBackup } from '../../data/backup';
 import { todayKey } from '../../domain/dates';
@@ -171,7 +172,8 @@ export function SettingsPage() {
         <p className={styles.help}>
           {signedIn
             ? 'Your skills and sessions are saved to your account. A backup file is an extra copy you keep yourself.'
-            : 'Tenk keeps your skills and sessions in this browser only. Download a backup to move them to another device or to keep a copy safe.'}
+            : 'Tenk keeps your skills and sessions in this browser only. Download a backup to move them to another device or to keep a copy safe.'}{' '}
+          <Link to="/privacy">How Tenk handles your data</Link>
         </p>
         <div className={styles.actions}>
           <Button onClick={handleExport}>Download backup</Button>

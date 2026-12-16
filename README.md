@@ -90,6 +90,7 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 - **☁️ Optional cloud sync**: Sign in with Google or email to keep every device in step. Works offline and catches up when the connection returns.
 - **🔒 Private by default**: No account needed. Synced data is protected by per-user row level security. One-click JSON backup and restore.
 - **📱 Installable PWA**: Add it to your phone or desktop home screen.
+- **📄 Privacy page and guide**: In-app pages on how your data is handled (`#/privacy`) and what you can do with Tenk, with examples (`#/guide`).
 
 ---
 

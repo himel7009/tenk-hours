@@ -99,7 +99,8 @@ export function SignInPage() {
       <p className={styles.lede}>
         {mode === 'reset'
           ? 'Enter the email you signed up with and we will send you a link to set a new password.'
-          : 'Skills and sessions already on this device are saved to your account and kept in step across your devices.'}
+          : 'Skills and sessions already on this device are saved to your account and kept in step across your devices.'}{' '}
+        <Link to="/privacy">Your privacy and your data</Link>
       </p>
 
       {mode !== 'reset' && (

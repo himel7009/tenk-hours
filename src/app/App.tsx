@@ -15,6 +15,8 @@ import { useCloudSync } from '../sync/useCloudSync';
 import { AppLayout } from './AppLayout';
 import { CustomColorStyles } from '../features/appearance/CustomColorStyles';
 import { NotFoundPage } from './NotFoundPage';
+import { GuidePage } from '../features/about/GuidePage';
+import { PrivacyPage } from '../features/about/PrivacyPage';
 import { useApplyTheme } from './useApplyTheme';
 
 export function App() {
@@ -36,6 +38,8 @@ export function App() {
           <Route path="money" element={<MoneyPage />} />
           <Route path="library" element={<LibraryPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="guide" element={<GuidePage />} />
           <Route path="sign-in" element={<SignInPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<NotFoundPage />} />

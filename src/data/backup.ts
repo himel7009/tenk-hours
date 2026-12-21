@@ -1,4 +1,12 @@
 import { cleanCountdownTitle, type Countdown } from '../domain/countdowns';
+import {
+  cleanMindNote,
+  cleanMindTitle,
+  MIND_NODE_TITLE_MAX,
+  pruneMindNodes,
+  type MindMap,
+  type MindNode,
+} from '../domain/mindMaps';
 import { DEBT_PERSON_MAX, type Debt, type DebtPayment } from '../domain/debts';
 import { normalizeDayList, normalizeRoutine } from '../domain/routine';
 import { cleanNote, MONEY_AMOUNT_MAX, type MoneyEntry, type MoneySection } from '../domain/money';
@@ -23,7 +31,7 @@ import {
   type TrackerKind,
 } from '../domain/types';
 
-export const BACKUP_VERSION = 5;
+export const BACKUP_VERSION = 6;
 
 export interface Backup {
   app: 'tenk';
@@ -41,6 +49,8 @@ export interface Backup {
   debts: Debt[];
   debtPayments: DebtPayment[];
   countdowns: Countdown[];
+  mindMaps: MindMap[];
+  mindNodes: MindNode[];
 }
 
 export type BackupData = Pick<
@@ -57,6 +67,8 @@ export type BackupData = Pick<
   | 'debts'
   | 'debtPayments'
   | 'countdowns'
+  | 'mindMaps'
+  | 'mindNodes'
 >;
 
 export class BackupError extends Error {}
@@ -125,8 +137,16 @@ export function parseBackup(json: string): BackupData {
     : [];
   // Backups from before countdowns existed have none.
   const countdowns = Array.isArray(raw.countdowns) ? raw.countdowns.map(parseCountdown) : [];
+  // Backups from before mind maps existed have none.
+  const mindMaps = Array.isArray(raw.mindMaps) ? raw.mindMaps.map(parseMindMap) : [];
+  const mindNodes = pruneMindNodes(
+    mindMaps,
+    Array.isArray(raw.mindNodes) ? raw.mindNodes.map(parseMindNode) : [],
+  );
   return {
     countdowns,
+    mindMaps,
+    mindNodes,
     skills,
     sessions,
     library,
@@ -289,6 +309,51 @@ function parseCountdown(value: unknown): Countdown {
     icon: typeof value.icon === 'string' && value.icon !== '' ? value.icon.slice(0, 16) : '⏳',
     color: isSkillColor(value.color) ? value.color : SKILL_COLORS[0],
     day: value.day,
+    createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
+  };
+}
+
+function parseMindMap(value: unknown): MindMap {
+  const title =
+    isRecord(value) && typeof value.title === 'string' ? cleanMindTitle(value.title) : '';
+  if (!isRecord(value) || !isUuid(value.id) || title === '') {
+    throw new BackupError('This backup contains a mind map that cannot be read.');
+  }
+  return {
+    id: value.id,
+    title,
+    icon: typeof value.icon === 'string' && value.icon !== '' ? value.icon.slice(0, 16) : '🧭',
+    color: isSkillColor(value.color) ? value.color : SKILL_COLORS[0],
+    createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
+  };
+}
+
+function parseMindNode(value: unknown): MindNode {
+  const title =
+    isRecord(value) && typeof value.title === 'string'
+      ? cleanMindTitle(value.title, MIND_NODE_TITLE_MAX)
+      : '';
+  if (
+    !isRecord(value) ||
+    !isUuid(value.id) ||
+    !isUuid(value.mapId) ||
+    !(value.parentId === null || isUuid(value.parentId)) ||
+    value.parentId === value.id ||
+    title === ''
+  ) {
+    throw new BackupError('This backup contains a mind map branch that cannot be read.');
+  }
+  return {
+    id: value.id,
+    mapId: value.mapId,
+    parentId: value.parentId,
+    title,
+    note: typeof value.note === 'string' ? cleanMindNote(value.note) : '',
+    done: value.done === true,
+    position:
+      typeof value.position === 'number' && Number.isFinite(value.position)
+        ? Math.min(1_000_000, Math.max(0, Math.round(value.position)))
+        : 0,
     createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
   };
 }

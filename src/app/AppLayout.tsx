@@ -33,6 +33,9 @@ export function AppLayout() {
           <NavLink to="/library" className={navClass}>
             Library
           </NavLink>
+          <NavLink to="/mind-maps" className={navClass}>
+            Mind maps
+          </NavLink>
           <NavLink to="/settings" className={navClass}>
             Settings
           </NavLink>

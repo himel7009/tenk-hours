@@ -7,7 +7,7 @@ import { SKILL_COLORS, isCustomColor, type NamedColor, type SkillColor } from '.
  */
 
 export type AppearanceKind =
-  'skill' | 'habit' | 'project' | 'domain' | 'badHabit' | 'section' | 'countdown';
+  'skill' | 'habit' | 'project' | 'domain' | 'badHabit' | 'section' | 'countdown' | 'mindMap';
 
 export interface Look {
   icon: string;
@@ -595,6 +595,7 @@ const POOLS: Record<AppearanceKind, string[]> = {
     '🔒',
   ],
   countdown: ['⏳', '📅', '🎓', '📝', '🏁', '✈️', '🎉', '🎤', '💼', '🏆', '🎂', '🗓️'],
+  mindMap: ['🧭', '🗺️', '🌳', '💡', '🧠', '✈️', '🚀', '🔭', '🧩', '🌱', '📚', '🎯'],
   section: [
     '💼',
     '👛',

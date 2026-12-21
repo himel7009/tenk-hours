@@ -416,6 +416,17 @@ it off as explored, `position` orders siblings, `note` is free text.
   sits) to its branches' left edges (`data-mind-in`). Folded branches draw
   no arrows. Until 2026-12-21 straight CSS lines joined them and phones got
   an indented outline; the user asked for NotebookLM-style curves instead.
+  Above the tree a toolbar zooms (`ZOOMS`, the tree drawn at its own size
+  and scaled with a transform inside a sizer of the scaled size), shows
+  actual size, fits and goes full screen (fixed panel, Escape closes).
+  Fit on the page fits the width only and never below 60% (`MIN_FIT`), so
+  text stays readable and the panel scrolls; full screen fits both ways,
+  down to 35%. Dragging empty space pans. Each box has + and a delete
+  button (shown on hover or focus where a pointer can hover). Deleting a
+  branch is immediate, with an Undo toast (`useDeleteBranch`;
+  `deleteMindNode` returns what it removed and `restoreMindNodes` puts it
+  back unless the map is gone). Branch titles wrap at 11rem
+  (`overflow-wrap: break-word`, so words never split).
   The add field stays open after Enter so siblings go in quickly. Folded
   branches are remembered per map and browser (`tenk.mindFolded.<id>`).
 

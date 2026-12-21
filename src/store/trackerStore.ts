@@ -234,8 +234,10 @@ interface TrackerActions {
   ) => void;
   /** Swaps a branch with the sibling before (-1) or after (1) it. */
   moveMindNode: (id: MindNodeId, direction: -1 | 1) => void;
-  /** Removes a branch with everything growing from it. */
-  deleteMindNode: (id: MindNodeId) => void;
+  /** Removes a branch with everything growing from it, and returns them for an undo. */
+  deleteMindNode: (id: MindNodeId) => MindNode[];
+  /** Puts deleted branches back, where their map and parents still exist. */
+  restoreMindNodes: (nodes: MindNode[]) => void;
 
   /**
    * Gives anything that repeats an older item's icon or colour a new one.
@@ -877,12 +879,31 @@ export const useTrackerStore = create<TrackerStore>()(
           };
         }),
 
-      deleteMindNode: (id) =>
+      deleteMindNode: (id) => {
+        const state = get();
+        const gone = new Set(branchIds(state.mindNodes, id));
+        const removed = state.mindNodes.filter((node) => gone.has(node.id));
+        set((current) => ({
+          mindNodes: current.mindNodes.filter((node) => !gone.has(node.id)),
+          sync: markPending(current.sync, 'pendingMindNodes', [...gone], 'delete'),
+        }));
+        return removed;
+      },
+
+      restoreMindNodes: (nodes) =>
         set((state) => {
-          const gone = new Set(branchIds(state.mindNodes, id));
+          const present = new Set(state.mindNodes.map((node) => node.id));
+          const back = nodes.filter((node) => !present.has(node.id));
+          const mindNodes = pruneMindNodes(state.mindMaps, [...state.mindNodes, ...back]);
+          const restored = new Set(mindNodes.map((node) => node.id));
           return {
-            mindNodes: state.mindNodes.filter((node) => !gone.has(node.id)),
-            sync: markPending(state.sync, 'pendingMindNodes', [...gone], 'delete'),
+            mindNodes,
+            sync: markPending(
+              state.sync,
+              'pendingMindNodes',
+              back.filter((node) => restored.has(node.id)).map((node) => node.id),
+              'upsert',
+            ),
           };
         }),
 

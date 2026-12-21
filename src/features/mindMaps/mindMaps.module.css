@@ -148,11 +148,15 @@
   font-size: var(--text-sm);
 }
 
-/* The tree, drawn left to right. Wide maps scroll inside the panel. */
+/*
+ * The tree, drawn left to right. Each branch is a box; curved arrows,
+ * measured from the boxes and drawn in one SVG behind them, join it to what
+ * it grows from. Wide maps scroll inside the panel.
+ */
 
 .treePanel {
   overflow-x: auto;
-  padding: var(--space-5);
+  padding: var(--space-6) var(--space-5);
   border: 1px solid var(--panel-border, var(--line));
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -162,88 +166,58 @@
 }
 
 .tree {
-  --stub: 1.5rem;
-  --wire: color-mix(in srgb, var(--ink-soft) 45%, transparent);
+  --gap: 4.5rem;
+  position: relative;
   width: max-content;
   min-width: 100%;
 }
 
+.links {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.link path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--skill, var(--ink-soft)) 75%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The add field's link, before it has a branch: dashed and quiet. */
+.link:not([data-color]) path {
+  stroke: var(--ink-soft);
+  stroke-dasharray: 4 4;
+}
+
 .rootRow,
 .item {
+  position: relative;
   display: flex;
   align-items: center;
 }
 
 .children {
-  position: relative;
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
-  padding: 0 0 0 var(--stub);
+  padding: var(--space-2) 0 var(--space-2) var(--gap);
   list-style: none;
 }
 
-/* From the parent to the line its children hang on. */
-.children::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: var(--stub);
-  border-top: 2px solid var(--wire);
-}
-
-.item {
-  position: relative;
-  padding: var(--space-1) 0 var(--space-1) var(--stub);
-}
-
-/* From that line to this branch, in the branch's colour. */
-.item::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: var(--stub);
-  border-top: 2px solid color-mix(in srgb, var(--skill, var(--ink-soft)) 70%, transparent);
-}
-
-/* The line itself, running from the first child to the last. */
-.item::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-left: 2px solid var(--wire);
-}
-
-.item:first-child::after {
-  top: 50%;
-}
-
-.item:last-child::after {
-  bottom: 50%;
-}
-
-.item:only-child::after {
-  display: none;
-}
-
-.node {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-1);
-}
-
+/* The idea in the middle: the one filled box on the page. */
 .centre {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--space-2);
-  max-width: 16rem;
-  padding: var(--space-3) var(--space-4);
-  border-radius: 999px;
+  max-width: 18rem;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: 16px;
   background: var(--hero-fill);
   -webkit-backdrop-filter: var(--glass-filter, none);
   backdrop-filter: var(--glass-filter, none);
@@ -253,18 +227,74 @@
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
 }
 
-.pill {
+.centreTitle {
+  min-width: 0;
+  /* Whole words first: in these flex rows anywhere would split them. */
+  overflow-wrap: break-word;
+}
+
+.centre .add {
+  border-color: color-mix(in srgb, var(--on-hero) 35%, transparent);
+  background: transparent;
+  color: var(--on-hero);
+}
+
+/* A branch: a rounded box in its main branch's colour. */
+.node {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 17rem;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+  border: 1.5px solid color-mix(in srgb, var(--skill) 55%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--skill) 9%, var(--surface-solid));
+}
+
+.node[data-depth='1'] {
+  padding-block: var(--space-2);
+  border-width: 2px;
+  background: color-mix(in srgb, var(--skill) 16%, var(--surface-solid));
+}
+
+.node[data-depth='1'] .nodeTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.node:has(.nodeTitle:hover) {
+  border-color: var(--skill);
+}
+
+/* Room for the fold button that sits on the right edge. */
+.node:has(.fold) {
+  padding-right: 1.1rem;
+}
+
+.node[data-done] {
+  background: color-mix(in srgb, var(--skill) 26%, var(--surface-solid));
+}
+
+.node[data-done] .titleText {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--skill) 70%, transparent);
+}
+
+.nodeTitle {
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: var(--space-2);
-  max-width: 15rem;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--skill) 45%, var(--line));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--skill) 10%, var(--surface-solid));
+  min-width: 0;
+  padding: var(--space-1) var(--space-1);
+  border: 0;
+  border-radius: 8px;
+  background: none;
   color: var(--ink);
   font: inherit;
   font-size: var(--text-sm);
@@ -272,30 +302,10 @@
   cursor: pointer;
 }
 
-.item[data-depth='1'] > .node > .pill {
-  padding: var(--space-2) var(--space-4);
-  border-width: 2px;
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-.pill:hover {
-  border-color: var(--skill);
-}
-
-.pill[data-done] {
-  background: color-mix(in srgb, var(--skill) 24%, var(--surface-solid));
-}
-
-.pill[data-done] .pillTitle {
-  color: var(--ink-soft);
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--skill) 70%, transparent);
-}
-
-.pillTitle {
+.titleText {
   min-width: 0;
-  overflow-wrap: anywhere;
+  /* Whole words first: in this flex row anywhere would split them. */
+  overflow-wrap: break-word;
 }
 
 .noteMark {
@@ -319,10 +329,10 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--skill, var(--ink-soft)) 40%, var(--line));
   border-radius: 50%;
   background: var(--surface-solid);
   color: var(--ink-soft);
@@ -332,8 +342,8 @@
 .tick svg,
 .fold svg,
 .add svg {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.8rem;
+  height: 0.8rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -344,7 +354,7 @@
 .tick:hover,
 .fold:hover,
 .add:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--skill, var(--ink-soft));
   color: var(--ink);
 }
 
@@ -362,12 +372,26 @@
   opacity: 1;
 }
 
-.fold svg[data-folded] {
-  transform: rotate(180deg);
+.add {
+  border-color: transparent;
+  background: transparent;
 }
 
-.add {
-  border-style: dashed;
+/* The fold button sits on the box's right edge, where the arrows leave. */
+.fold {
+  position: absolute;
+  top: 50%;
+  right: -0.8rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid color-mix(in srgb, var(--skill) 55%, var(--line));
+  color: var(--ink);
+  transform: translateY(-50%);
+}
+
+/* Arrows leave from the fold button, not from under it. */
+.node:has(.fold) {
+  margin-right: 0.8rem;
 }
 
 .addField {
@@ -379,8 +403,8 @@
 .addInput {
   width: 13rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px dashed var(--ink-soft);
-  border-radius: 999px;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 12px;
   background: var(--surface-solid);
   color: var(--ink);
   font: inherit;
@@ -396,7 +420,7 @@
 .addSubmit {
   padding: var(--space-2) var(--space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--accent-fill);
   color: var(--on-accent);
   font: inherit;
@@ -419,96 +443,27 @@
   gap: var(--space-2);
 }
 
-/*
- * On a phone the map reads top to bottom like an outline: each branch sits
- * under what it grows from, indented, on a line running down from it.
- */
+/* On a phone the tree keeps its shape, a little tighter, and scrolls sideways. */
 @media (max-width: 40rem) {
   .treePanel {
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-5) var(--space-4);
   }
 
   .tree {
-    --stub: 0.9rem;
-    --row: 2.25rem;
-  }
-
-  .rootRow,
-  .item {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .children {
-    align-self: stretch;
-    /* The line runs down from the middle of the tick or + above it. */
-    margin-left: calc(0.875rem - 1px);
-    padding-left: 0;
-  }
-
-  .children::before {
-    display: none;
-  }
-
-  .item {
-    padding: var(--space-1) 0 0 var(--stub);
-  }
-
-  .item::before {
-    top: calc(var(--space-1) + var(--row) / 2);
-  }
-
-  .item:first-child::after {
-    top: 0;
-  }
-
-  .item:last-child::after {
-    bottom: auto;
-    height: calc(var(--space-1) + var(--row) / 2);
-  }
-
-  .item:only-child::after {
-    display: block;
+    --gap: 2.75rem;
   }
 
   .node {
-    flex: initial;
-    min-height: var(--row);
-    max-width: 100%;
-  }
-
-  .rootRow > .children {
-    margin-left: 1.5rem;
-  }
-
-  .rootRow > .node {
-    padding-bottom: var(--space-1);
-  }
-
-  .pill,
-  .centre {
-    max-width: none;
-    min-width: 0;
+    max-width: 14.5rem;
   }
 
   .centre {
-    padding: var(--space-2) var(--space-4);
-  }
-
-  .item[data-depth='1'] > .node > .pill {
-    padding: var(--space-2) var(--space-3);
+    max-width: 11rem;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    font-size: var(--text-md);
   }
 
   .addInput {
     width: 10rem;
-  }
-
-  /* Pointing sideways makes no sense here: folded points right, open down. */
-  .fold svg {
-    transform: rotate(-90deg);
-  }
-
-  .fold svg[data-folded] {
-    transform: rotate(180deg);
   }
 }

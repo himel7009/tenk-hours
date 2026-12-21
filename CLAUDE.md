@@ -427,6 +427,9 @@ it off as explored, `position` orders siblings, `note` is free text.
   `deleteMindNode` returns what it removed and `restoreMindNodes` puts it
   back unless the map is gone). Branch titles wrap at 11rem
   (`overflow-wrap: break-word`, so words never split).
+  Box shape (`SHAPES`: capsule by default, leaf, box) is chosen in the
+  toolbar per browser (`tenk.mindShape`) and set as `data-shape` on the
+  panel; the CSS for each shape only changes radii and padding.
   The add field stays open after Enter so siblings go in quickly. Folded
   branches are remembered per map and browser (`tenk.mindFolded.<id>`).
 

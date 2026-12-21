@@ -1,4 +1,11 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   MIND_NODE_TITLE_MAX,
   type MindMap,
@@ -9,6 +16,7 @@ import {
 import type { SkillColor } from '../../domain/types';
 import { useTrackerStore } from '../../store/trackerStore';
 import styles from './mindMaps.module.css';
+import { useDeleteBranch } from './useDeleteBranch';
 
 /** Stands for the centre of the map where an add field can open. */
 export const ROOT = 'root' as const;
@@ -36,10 +44,12 @@ interface Link {
  * Draws the curved links: from the right edge of each node's out point to
  * the left edge of each node growing from it, as a smooth S curve ending in
  * a small arrow. Measured from the laid-out boxes, so it follows wrapping
- * names, folds and new branches.
+ * names, folds and new branches. Screen positions are divided by the zoom,
+ * since the SVG sits inside the scaled tree.
  */
-function measureLinks(tree: HTMLElement): { links: Link[]; width: number; height: number } {
+function measureLinks(tree: HTMLElement, scale: number): Drawn {
   const box = tree.getBoundingClientRect();
+  const at = (x: number, origin: number) => (x - origin) / scale;
   const outs = new Map<string, DOMRect>();
   for (const el of tree.querySelectorAll<HTMLElement>('[data-mind-out]')) {
     outs.set(el.dataset.mindOut!, el.getBoundingClientRect());
@@ -49,10 +59,10 @@ function measureLinks(tree: HTMLElement): { links: Link[]; width: number; height
     const from = outs.get(el.dataset.mindIn!);
     if (!from) continue;
     const to = el.getBoundingClientRect();
-    const x1 = from.right - box.left;
-    const y1 = from.top + from.height / 2 - box.top;
-    const x2 = to.left - box.left - 2;
-    const y2 = to.top + to.height / 2 - box.top;
+    const x1 = at(from.right, box.left);
+    const y1 = at(from.top + from.height / 2, box.top);
+    const x2 = at(to.left, box.left) - 2;
+    const y2 = at(to.top + to.height / 2, box.top);
     const bend = Math.max(12, (x2 - x1) * 0.55);
     links.push({
       key: `${el.dataset.mindIn}>${el.dataset.mindKey}`,
@@ -61,13 +71,35 @@ function measureLinks(tree: HTMLElement): { links: Link[]; width: number; height
       color: el.dataset.mindColor,
     });
   }
-  return { links, width: box.width, height: box.height };
+  return { links, width: tree.offsetWidth, height: tree.offsetHeight };
 }
+
+interface Drawn {
+  links: Link[];
+  /** The tree's own size, before zooming. */
+  width: number;
+  height: number;
+}
+
+const sameDrawing = (a: Drawn, b: Drawn) =>
+  a.width === b.width &&
+  a.height === b.height &&
+  a.links.length === b.links.length &&
+  a.links.every((link, i) => link.d === b.links[i]!.d && link.color === b.links[i]!.color);
+
+/** Zoom steps for the buttons. Fit picks its own scale in between. */
+const ZOOMS = [0.35, 0.5, 0.65, 0.8, 1, 1.25, 1.5];
+/** Below this, names get too small to read, so a huge map scrolls instead. */
+const MIN_FIT = 0.6;
+/** Full screen may go smaller, to show the whole shape of a big map. */
+const MIN_FIT_FULL = 0.35;
 
 /**
  * The map as a tree, left to right: the idea in the middle on the left,
  * its branches to the right of it, theirs further right, each joined to
- * what it grows from by a curved arrow. Wide maps scroll sideways.
+ * what it grows from by a curved arrow. It starts zoomed to fit the panel,
+ * can be zoomed, dragged around with the mouse or opened full screen, so a
+ * map stays visible and editable however big it grows.
  */
 export function MindTree({
   map,
@@ -80,26 +112,44 @@ export function MindTree({
   onEdit,
 }: MindTreeProps) {
   const treeRef = useRef<HTMLDivElement>(null);
-  const [drawn, setDrawn] = useState<{ links: Link[]; width: number; height: number }>({
-    links: [],
-    width: 0,
-    height: 0,
-  });
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState<Drawn>({ links: [], width: 0, height: 0 });
+  const [view, setView] = useState({ width: 0, height: 0, padX: 0, padY: 0 });
+  const [zoom, setZoom] = useState<number | 'fit'>('fit');
+  const [full, setFull] = useState(false);
 
-  // Re-measure after every render, and whenever the boxes change size
-  // (fonts arriving, names wrapping).
+  // Fit makes the map as wide as the panel, never larger than life. In full
+  // screen it fits the height too, to see a whole big map at once; on the
+  // page it stops where names are still readable and the page scrolls.
+  const fitScale = (() => {
+    if (!drawn.width || !drawn.height || !view.width) return 1;
+    let fit = (view.width - view.padX) / drawn.width;
+    if (full) fit = Math.min(fit, (view.height - view.padY) / drawn.height);
+    return Math.max(full ? MIN_FIT_FULL : MIN_FIT, Math.min(1, fit));
+  })();
+  const scale = zoom === 'fit' ? fitScale : zoom;
+
+  // Re-measure after every render, and whenever the boxes or the panel
+  // change size (fonts arriving, names wrapping, the window resizing).
   useLayoutEffect(() => {
     const el = treeRef.current;
-    if (!el) return;
+    const viewport = viewportRef.current;
+    if (!el || !viewport) return;
     const update = () => {
-      const next = measureLinks(el);
-      setDrawn((current) =>
+      const measured = measureLinks(el, scale);
+      setDrawn((current) => (sameDrawing(current, measured) ? current : measured));
+      const style = getComputedStyle(viewport);
+      const next = {
+        width: viewport.clientWidth,
+        height: viewport.clientHeight,
+        padX: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
+        padY: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
+      };
+      setView((current) =>
         current.width === next.width &&
         current.height === next.height &&
-        current.links.length === next.links.length &&
-        current.links.every(
-          (link, i) => link.d === next.links[i]!.d && link.color === next.links[i]!.color,
-        )
+        current.padX === next.padX &&
+        current.padY === next.padY
           ? current
           : next,
       );
@@ -107,49 +157,170 @@ export function MindTree({
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    observer.observe(viewport);
     return () => observer.disconnect();
   });
+
+  // Full screen: Escape leaves it (unless a dialog is open on top), and the
+  // page behind stops scrolling.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setFull(false);
+    };
+    window.addEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [full]);
+
+  const step = (direction: 1 | -1) => {
+    const next =
+      direction === 1
+        ? ZOOMS.find((z) => z > scale + 0.01)
+        : [...ZOOMS].reverse().find((z) => z < scale - 0.01);
+    if (next !== undefined) setZoom(next);
+  };
+
+  // Drag the empty space with the mouse to move around a big map. Touch
+  // screens already scroll the panel with a finger.
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const viewport = viewportRef.current;
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !viewport) return;
+    if ((event.target as HTMLElement).closest('button, input, a, form')) return;
+    drag.current = {
+      x: event.clientX,
+      y: event.clientY,
+      left: viewport.scrollLeft,
+      top: viewport.scrollTop,
+    };
+    viewport.setPointerCapture(event.pointerId);
+  };
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const viewport = viewportRef.current;
+    if (!drag.current || !viewport) return;
+    viewport.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
+    viewport.scrollTop = drag.current.top - (event.clientY - drag.current.y);
+  };
+  const endDrag = () => {
+    drag.current = null;
+  };
 
   const showChildren = tree.branches.length > 0 || addingTo === ROOT;
   const shared = { map, folded, addingTo, onToggleFold, onOpenAdd, onCloseAdd, onEdit };
 
   return (
-    <div className={styles.treePanel}>
-      <div ref={treeRef} className={styles.tree} role="group" aria-label={`${map.title} mind map`}>
-        <svg className={styles.links} width={drawn.width} height={drawn.height} aria-hidden="true">
-          {drawn.links.map((link) => (
-            <g key={link.key} data-color={link.color} className={styles.link}>
-              <path d={link.d} />
-              <path d={link.tip} />
-            </g>
-          ))}
-        </svg>
-        <div className={styles.rootRow}>
-          <div className={styles.centre} data-mind-out={ROOT}>
-            <span aria-hidden="true">{map.icon}</span>
-            <span className={styles.centreTitle}>{map.title}</span>
-            <AddButton
-              label={`Add a main branch to ${map.title}`}
-              onClick={() => onOpenAdd(ROOT)}
-            />
-          </div>
-          {showChildren && (
-            <ul className={styles.children}>
-              {tree.branches.map((branch) => (
-                <Branch key={branch.node.id} branch={branch} parentId={ROOT} {...shared} />
+    <div className={styles.treePanel} data-full={full || undefined}>
+      <div className={styles.toolbar} role="toolbar" aria-label="Map view">
+        {full && <span className={styles.toolbarTitle}>{map.title}</span>}
+        <button
+          type="button"
+          className={styles.tool}
+          onClick={() => step(-1)}
+          disabled={scale <= ZOOMS[0]! + 0.01}
+          aria-label="Zoom out"
+          title="Zoom out"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={`${styles.tool} ${styles.zoomLevel} tabular`}
+          onClick={() => setZoom(1)}
+          title="Actual size"
+        >
+          {Math.round(scale * 100)}%
+        </button>
+        <button
+          type="button"
+          className={styles.tool}
+          onClick={() => step(1)}
+          disabled={scale >= ZOOMS[ZOOMS.length - 1]! - 0.01}
+          aria-label="Zoom in"
+          title="Zoom in"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={styles.tool}
+          aria-pressed={zoom === 'fit'}
+          onClick={() => setZoom('fit')}
+        >
+          Fit
+        </button>
+        <button type="button" className={styles.tool} onClick={() => setFull(!full)}>
+          {full ? 'Close full screen' : 'Full screen'}
+        </button>
+      </div>
+      <div
+        ref={viewportRef}
+        className={styles.viewport}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <div
+          className={styles.sizer}
+          style={{ width: drawn.width * scale, height: drawn.height * scale }}
+        >
+          <div
+            ref={treeRef}
+            className={styles.tree}
+            style={{ transform: `scale(${scale})` }}
+            role="group"
+            aria-label={`${map.title} mind map`}
+          >
+            <svg
+              className={styles.links}
+              width={drawn.width}
+              height={drawn.height}
+              aria-hidden="true"
+            >
+              {drawn.links.map((link) => (
+                <g key={link.key} data-color={link.color} className={styles.link}>
+                  <path d={link.d} />
+                  <path d={link.tip} />
+                </g>
               ))}
-              {addingTo === ROOT && (
-                <li className={styles.item}>
-                  <AddField
-                    mapId={map.id}
-                    parentId={null}
-                    parentTitle={map.title}
-                    onClose={onCloseAdd}
-                  />
-                </li>
+            </svg>
+            <div className={styles.rootRow}>
+              <div className={styles.centre} data-mind-out={ROOT}>
+                <span aria-hidden="true">{map.icon}</span>
+                <span className={styles.centreTitle}>{map.title}</span>
+                <AddButton
+                  label={`Add a main branch to ${map.title}`}
+                  onClick={() => onOpenAdd(ROOT)}
+                />
+              </div>
+              {showChildren && (
+                <ul className={styles.children}>
+                  {tree.branches.map((branch) => (
+                    <Branch key={branch.node.id} branch={branch} parentId={ROOT} {...shared} />
+                  ))}
+                  {addingTo === ROOT && (
+                    <li className={styles.item}>
+                      <AddField
+                        mapId={map.id}
+                        parentId={null}
+                        parentTitle={map.title}
+                        onClose={onCloseAdd}
+                      />
+                    </li>
+                  )}
+                </ul>
               )}
-            </ul>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -165,6 +336,7 @@ function Branch({ branch, parentId, ...shared }: BranchProps) {
   const { map, folded, addingTo, onToggleFold, onOpenAdd, onCloseAdd, onEdit } = shared;
   const { node, children, descendants, descendantsDone, color } = branch;
   const updateMindNode = useTrackerStore((state) => state.updateMindNode);
+  const deleteBranch = useDeleteBranch();
   const isFolded = folded.has(node.id) && children.length > 0;
   const adding = addingTo === node.id;
   const showChildren = !isFolded && (children.length > 0 || adding);
@@ -202,6 +374,21 @@ function Branch({ branch, parentId, ...shared }: BranchProps) {
           )}
         </button>
         <AddButton label={`Add a branch to ${node.title}`} onClick={() => onOpenAdd(node.id)} />
+        <button
+          type="button"
+          className={styles.remove}
+          aria-label={
+            descendants === 0
+              ? `Delete ${node.title}`
+              : `Delete ${node.title} and the ${descendants} under it`
+          }
+          title="Delete branch"
+          onClick={() => deleteBranch(node.id)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M5 4.5l.6 8.5h4.8l.6-8.5" />
+          </svg>
+        </button>
         {children.length > 0 && (
           <button
             type="button"

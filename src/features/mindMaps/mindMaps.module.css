@@ -155,8 +155,9 @@
  */
 
 .treePanel {
-  overflow-x: auto;
-  padding: var(--space-6) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--panel-border, var(--line));
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -165,11 +166,115 @@
   box-shadow: var(--glass-edge, none);
 }
 
+/* In full screen the panel covers the window, for maps too big for the page. */
+.treePanel[data-full] {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-solid);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbarTitle {
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tool:hover:not(:disabled, [aria-pressed='true']) {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--fill);
+  box-shadow: var(--fill-edge, none);
+  color: var(--on-fill);
+}
+
+.tool svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.zoomLevel {
+  min-width: 3.25rem;
+}
+
+/* The scrolling window onto the map. Empty space drags it with a mouse. */
+.viewport {
+  overflow: auto;
+  padding: var(--space-6) var(--space-5);
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.treePanel[data-full] .viewport {
+  flex: 1;
+}
+
+.viewport button,
+.viewport input {
+  cursor: pointer;
+}
+
+.viewport input {
+  cursor: text;
+}
+
+/* Takes up the zoomed size, so the scroll area matches what is shown. */
+.sizer {
+  position: relative;
+}
+
 .tree {
   --gap: 4.5rem;
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: max-content;
-  min-width: 100%;
+  transform-origin: 0 0;
 }
 
 .links {
@@ -248,7 +353,6 @@
   flex: none;
   align-items: center;
   gap: var(--space-1);
-  max-width: 17rem;
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
   border: 1.5px solid color-mix(in srgb, var(--skill) 55%, var(--line));
   border-radius: 12px;
@@ -290,7 +394,6 @@
   flex: 1 1 auto;
   align-items: center;
   gap: var(--space-2);
-  min-width: 0;
   padding: var(--space-1) var(--space-1);
   border: 0;
   border-radius: 8px;
@@ -303,7 +406,8 @@
 }
 
 .titleText {
-  min-width: 0;
+  /* Long names wrap at this width; a single long word still stays whole. */
+  max-width: 11rem;
   /* Whole words first: in this flex row anywhere would split them. */
   overflow-wrap: break-word;
 }
@@ -372,9 +476,56 @@
   opacity: 1;
 }
 
-.add {
+.add,
+.remove {
   border-color: transparent;
   background: transparent;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.remove svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.remove:hover {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+  color: var(--danger);
+}
+
+/*
+ * With a mouse, add and delete show when pointing at a branch or tabbing to
+ * it, so a big map stays calm. Touch screens always show them.
+ */
+@media (hover: hover) {
+  .node .add,
+  .node .remove {
+    opacity: 0;
+  }
+
+  .node:hover .add,
+  .node:hover .remove,
+  .node:focus-within .add,
+  .node:focus-within .remove {
+    opacity: 1;
+  }
 }
 
 /* The fold button sits on the box's right edge, where the arrows leave. */
@@ -445,7 +596,7 @@
 
 /* On a phone the tree keeps its shape, a little tighter, and scrolls sideways. */
 @media (max-width: 40rem) {
-  .treePanel {
+  .viewport {
     padding: var(--space-5) var(--space-4);
   }
 
@@ -453,8 +604,8 @@
     --gap: 2.75rem;
   }
 
-  .node {
-    max-width: 14.5rem;
+  .titleText {
+    max-width: 8.5rem;
   }
 
   .centre {

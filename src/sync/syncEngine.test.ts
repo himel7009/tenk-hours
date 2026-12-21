@@ -1,4 +1,5 @@
 import type { Countdown } from '../domain/countdowns';
+import type { MindMap, MindNode } from '../domain/mindMaps';
 import type { Weekday } from '../domain/routine';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { BadHabit, CheckIn } from '../domain/badHabits';
@@ -27,6 +28,8 @@ class FakeRemote implements RemoteStore {
   debts = new Map<string, { row: Debt; deleted: boolean; at: number }>();
   debtPayments = new Map<string, { row: DebtPayment; deleted: boolean; at: number }>();
   countdowns = new Map<string, { row: Countdown; deleted: boolean; at: number }>();
+  mindMaps = new Map<string, { row: MindMap; deleted: boolean; at: number }>();
+  mindNodes = new Map<string, { row: MindNode; deleted: boolean; at: number }>();
   failNextPush = false;
 
   async push(batch: PushBatch): Promise<void> {
@@ -68,6 +71,12 @@ class FakeRemote implements RemoteStore {
       this.countdowns.set(row.id, { row, deleted: false, at });
     }
     for (const id of batch.countdownDeletes) this.softDelete(this.countdowns, id, at);
+    for (const row of batch.mindMapUpserts) this.mindMaps.set(row.id, { row, deleted: false, at });
+    for (const row of batch.mindNodeUpserts) {
+      this.mindNodes.set(row.id, { row, deleted: false, at });
+    }
+    for (const id of batch.mindNodeDeletes) this.softDelete(this.mindNodes, id, at);
+    for (const id of batch.mindMapDeletes) this.softDelete(this.mindMaps, id, at);
   }
 
   async pull({
@@ -78,6 +87,7 @@ class FakeRemote implements RemoteStore {
     todoCursor,
     moneyCursor,
     countdownCursor,
+    mindMapCursor,
   }: SyncCursors): Promise<RemoteChanges> {
     const changed = <T>(
       rows: Map<string, { row: T; deleted: boolean; at: number }>,
@@ -98,8 +108,12 @@ class FakeRemote implements RemoteStore {
     const debts = changed(this.debts, moneyCursor);
     const debtPayments = changed(this.debtPayments, moneyCursor);
     const countdowns = changed(this.countdowns, countdownCursor);
+    const mindMaps = changed(this.mindMaps, mindMapCursor);
+    const mindNodes = changed(this.mindNodes, mindMapCursor);
     return {
       countdowns,
+      mindMaps,
+      mindNodes,
       skills,
       sessions,
       library,
@@ -124,6 +138,7 @@ class FakeRemote implements RemoteStore {
           ...debtPayments,
         ]),
         countdownCursor: newest(countdownCursor, countdowns),
+        mindMapCursor: newest(mindMapCursor, [...mindMaps, ...mindNodes]),
       },
     };
   }
@@ -382,6 +397,37 @@ describe('failures and races', () => {
     expect(remote.countdowns.get('far-away')?.deleted).toBe(true);
   });
 
+  it('syncs mind maps and their branches both ways', async () => {
+    store().adoptAccount('user-1');
+    const mapId = store().addMindMap({ title: 'Travel', icon: '✈️', color: 'cobalt' })!;
+    const india = store().addMindNode(mapId, null, 'India')!;
+    const mumbai = store().addMindNode(mapId, india, 'Mumbai')!;
+    await sync(remote);
+    expect(remote.mindMaps.get(mapId)?.row.title).toBe('Travel');
+    expect(remote.mindNodes.get(mumbai)?.row.parentId).toBe(india);
+    expect(store().sync.pendingMindNodes).toEqual({});
+
+    // Another device adds Germany, and deletes India with Mumbai under it.
+    remote.mindNodes.set('germany', {
+      row: { ...remote.mindNodes.get(india)!.row, id: 'germany', title: 'Germany', position: 1 },
+      deleted: false,
+      at: ++remote.clock,
+    });
+    remote.mindNodes.set(india, {
+      ...remote.mindNodes.get(india)!,
+      deleted: true,
+      at: ++remote.clock,
+    });
+    await sync(remote);
+    // Mumbai's own row was not deleted remotely, but it has nothing to grow from.
+    expect(store().mindNodes.map((n) => n.title)).toEqual(['Germany']);
+
+    store().deleteMindMap(mapId);
+    await sync(remote);
+    expect(remote.mindMaps.get(mapId)?.deleted).toBe(true);
+    expect(remote.mindNodes.get('germany')?.deleted).toBe(true);
+  });
+
   it('restoring a backup replaces what is in the account', async () => {
     store().adoptAccount('user-1');
     const oldId = addSkill('Old');
@@ -400,6 +446,8 @@ describe('failures and races', () => {
       debts: [],
       debtPayments: [],
       countdowns: [],
+      mindMaps: [],
+      mindNodes: [],
     });
     await sync(remote);
 

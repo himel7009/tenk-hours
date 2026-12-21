@@ -5,6 +5,8 @@ import { ResetPasswordPage } from '../features/account/ResetPasswordPage';
 import { SignInPage } from '../features/account/SignInPage';
 import { HomePage } from '../features/dashboard/HomePage';
 import { LibraryPage } from '../features/library/LibraryPage';
+import { MindMapPage } from '../features/mindMaps/MindMapPage';
+import { MindMapsPage } from '../features/mindMaps/MindMapsPage';
 import { ReportPage } from '../features/report/ReportPage';
 import { MoneyPage } from '../features/money/MoneyPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -37,6 +39,8 @@ export function App() {
           <Route path="report" element={<ReportPage />} />
           <Route path="money" element={<MoneyPage />} />
           <Route path="library" element={<LibraryPage />} />
+          <Route path="mind-maps" element={<MindMapsPage />} />
+          <Route path="mind-maps/:mapId" element={<MindMapPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="guide" element={<GuidePage />} />

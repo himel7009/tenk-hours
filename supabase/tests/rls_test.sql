@@ -133,6 +133,31 @@ select pg_temp.expect_error(
   'a countdown colour must be a named colour or hex code');
 select pg_temp.expect_error($$delete from public.countdowns$$, 'countdown hard deletes are not granted');
 
+insert into public.mind_maps (id, title)
+  values ('b0000000-0000-0000-0000-000000000001', 'Travel');
+insert into public.mind_maps (id, title)
+  values ('b0000000-0000-0000-0000-000000000002', 'Study');
+insert into public.mind_map_nodes (id, map_id, parent_id, title)
+  values ('b0000000-0000-0000-0000-000000000011', 'b0000000-0000-0000-0000-000000000001', null, 'India'),
+         ('b0000000-0000-0000-0000-000000000012', 'b0000000-0000-0000-0000-000000000001',
+          'b0000000-0000-0000-0000-000000000011', 'Mumbai');
+select pg_temp.expect_count('select 1 from public.mind_map_nodes', 2, 'A grows a mind map');
+select pg_temp.expect_error(
+  $$insert into public.mind_maps (id, title) values ('b0000000-0000-0000-0000-000000000003', '')$$,
+  'a mind map needs a title');
+select pg_temp.expect_error(
+  $$insert into public.mind_map_nodes (id, map_id, parent_id, title)
+    values ('b0000000-0000-0000-0000-000000000013', 'b0000000-0000-0000-0000-000000000002',
+      'b0000000-0000-0000-0000-000000000011', 'Wrong map')$$,
+  'a branch cannot grow from a branch of another map');
+select pg_temp.expect_error(
+  $$insert into public.mind_map_nodes (id, map_id, parent_id, title)
+    values ('b0000000-0000-0000-0000-000000000014', 'b0000000-0000-0000-0000-000000000001',
+      'b0000000-0000-0000-0000-000000000014', 'Itself')$$,
+  'a branch cannot grow from itself');
+select pg_temp.expect_error($$delete from public.mind_maps$$, 'mind map hard deletes are not granted');
+select pg_temp.expect_error($$delete from public.mind_map_nodes$$, 'mind map branch hard deletes are not granted');
+
 insert into public.money_sections (id, name, icon, color)
   values ('80000000-0000-0000-0000-000000000001', 'Meal', '🍚', 'moss');
 insert into public.money_entries (id, section_id, kind, day, amount, note)
@@ -213,6 +238,14 @@ select pg_temp.expect_count('select 1 from public.todos', 0, 'B cannot read A''s
 select pg_temp.expect_count('select 1 from public.countdowns', 0, 'B cannot read A''s countdowns');
 select pg_temp.expect_affected(
   $$update public.countdowns set title = 'Mine now'$$, 0, 'B cannot change A''s countdowns');
+select pg_temp.expect_count('select 1 from public.mind_maps', 0, 'B cannot read A''s mind maps');
+select pg_temp.expect_count('select 1 from public.mind_map_nodes', 0, 'B cannot read A''s mind map branches');
+select pg_temp.expect_affected(
+  $$update public.mind_map_nodes set title = 'Mine now'$$, 0, 'B cannot change A''s mind map branches');
+select pg_temp.expect_error(
+  $$insert into public.mind_map_nodes (id, map_id, title)
+    values ('b0000000-0000-0000-0000-000000000021', 'b0000000-0000-0000-0000-000000000001', 'Sneaky')$$,
+  'B cannot add a branch to A''s mind map');
 select pg_temp.expect_count('select 1 from public.money_sections', 0, 'B cannot read A''s money sections');
 select pg_temp.expect_count('select 1 from public.money_entries', 0, 'B cannot read A''s money entries');
 select pg_temp.expect_count('select 1 from public.money_debts', 0, 'B cannot read A''s debts');
@@ -242,6 +275,7 @@ select pg_temp.expect_error($$select 1 from public.domains$$, 'anon cannot read 
 select pg_temp.expect_error($$select 1 from public.bad_habit_checkins$$, 'anon cannot read check-ins');
 select pg_temp.expect_error($$select 1 from public.todos$$, 'anon cannot read to-dos');
 select pg_temp.expect_error($$select 1 from public.countdowns$$, 'anon cannot read countdowns');
+select pg_temp.expect_error($$select 1 from public.mind_map_nodes$$, 'anon cannot read mind maps');
 select pg_temp.expect_error($$select 1 from public.money_entries$$, 'anon cannot read money entries');
 select pg_temp.expect_error($$select 1 from public.money_debts$$, 'anon cannot read debts');
 select pg_temp.expect_error($$select public.delete_account()$$, 'anon cannot call delete_account');
@@ -262,6 +296,7 @@ select pg_temp.expect_count('select 1 from public.domains', 0, 'A''s domains are
 select pg_temp.expect_count('select 1 from public.bad_habit_checkins', 0, 'A''s check-ins are removed with the account');
 select pg_temp.expect_count('select 1 from public.todos', 0, 'A''s to-dos are removed with the account');
 select pg_temp.expect_count('select 1 from public.countdowns', 0, 'A''s countdowns are removed with the account');
+select pg_temp.expect_count('select 1 from public.mind_map_nodes', 0, 'A''s mind maps are removed with the account');
 select pg_temp.expect_count('select 1 from public.money_entries', 0, 'A''s money is removed with the account');
 select pg_temp.expect_count('select 1 from public.money_debts', 0, 'A''s debts are removed with the account');
 

@@ -2,6 +2,10 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-21
+
+- **Mind maps.** A new Mind maps page holds as many maps as you like, each with one idea in the middle and branches growing out of it, branch from branch, as deep as you need: Travel, then India and Germany, then Mumbai and Berlin. Type a branch and press Enter to add the next one straight away. Tick a branch off once you have explored it, add a note, move it up or down, or fold it away. Each branch shows how many of the branches under it are done. On a wide screen the map spreads left to right; on a phone it reads top to bottom like an outline. Maps sync between your devices and are in backups.
+
 ## 2026-12-16
 
 - **Privacy and your data.** A new page, linked at the foot of every page, on the sign-in page and in Settings, says in plain words what Tenk keeps, where it is stored, who can see it (other users never can), what Tenk never does (no ads, no tracking, no selling) and how to download or delete everything. It ends with a short disclaimer.

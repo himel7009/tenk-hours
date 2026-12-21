@@ -30,6 +30,8 @@ const LIVE_TABLES = [
   'money_debts',
   'money_debt_payments',
   'countdowns',
+  'mind_maps',
+  'mind_map_nodes',
 ] as const;
 
 let activeController: SyncController | null = null;

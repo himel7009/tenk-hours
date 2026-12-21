@@ -30,6 +30,18 @@ import type { ImportedSheet } from '../domain/moneyImport';
 import { cleanTodoTitle, cleanTodoUrl, type Todo, type TodoId } from '../domain/todos';
 import { cleanCountdownTitle, type Countdown, type CountdownId } from '../domain/countdowns';
 import {
+  branchIds,
+  cleanMindNote,
+  cleanMindTitle,
+  MIND_NODE_TITLE_MAX,
+  nextPosition,
+  pruneMindNodes,
+  type MindMap,
+  type MindMapId,
+  type MindNode,
+  type MindNodeId,
+} from '../domain/mindMaps';
+import {
   advancePomodoro as advancePomodoroPhase,
   startNextRound as startNextRoundOf,
   type PomodoroEvent,
@@ -65,7 +77,7 @@ import {
 } from '../sync/types';
 
 /** Bump when the persisted shape changes and add a step to `migrate`. */
-const STORAGE_VERSION = 17;
+const STORAGE_VERSION = 18;
 const STORAGE_KEY = 'tenk';
 
 /** Timer runs shorter than this are treated as accidental and not saved. */
@@ -109,6 +121,8 @@ interface TrackerState {
   debts: Debt[];
   debtPayments: DebtPayment[];
   countdowns: Countdown[];
+  mindMaps: MindMap[];
+  mindNodes: MindNode[];
   activeTimer: ActiveTimer | null;
   theme: Theme;
   /** Per device, like the theme; never synced. */
@@ -207,6 +221,22 @@ interface TrackerActions {
   updateCountdown: (id: CountdownId, input: CountdownInput) => void;
   deleteCountdown: (id: CountdownId) => void;
 
+  /** Starts a mind map; null if the title is empty. */
+  addMindMap: (input: MindMapInput) => MindMapId | null;
+  updateMindMap: (id: MindMapId, input: MindMapInput) => void;
+  /** Removes a map with every branch on it. */
+  deleteMindMap: (id: MindMapId) => void;
+  /** Grows a branch from the centre (parentId null) or another branch. */
+  addMindNode: (mapId: MindMapId, parentId: MindNodeId | null, title: string) => MindNodeId | null;
+  updateMindNode: (
+    id: MindNodeId,
+    patch: Partial<Pick<MindNode, 'title' | 'note' | 'done'>>,
+  ) => void;
+  /** Swaps a branch with the sibling before (-1) or after (1) it. */
+  moveMindNode: (id: MindNodeId, direction: -1 | 1) => void;
+  /** Removes a branch with everything growing from it. */
+  deleteMindNode: (id: MindNodeId) => void;
+
   /**
    * Gives anything that repeats an older item's icon or colour a new one.
    * Returns how many items changed.
@@ -252,6 +282,8 @@ interface TrackerActions {
       | 'debts'
       | 'debtPayments'
       | 'countdowns'
+      | 'mindMaps'
+      | 'mindNodes'
     >,
   ) => void;
 
@@ -283,6 +315,8 @@ const initialState: TrackerState = {
   debts: [],
   debtPayments: [],
   countdowns: [],
+  mindMaps: [],
+  mindNodes: [],
   activeTimer: null,
   theme: 'system',
   surface: 'solid',
@@ -302,7 +336,9 @@ type PendingKey =
   | 'pendingMoneyEntries'
   | 'pendingDebts'
   | 'pendingDebtPayments'
-  | 'pendingCountdowns';
+  | 'pendingCountdowns'
+  | 'pendingMindMaps'
+  | 'pendingMindNodes';
 
 /** Records local changes for the next push. A no-op while used as a guest. */
 export type MoneySectionInput = Pick<MoneySection, 'name' | 'icon' | 'color' | 'carryOver'>;
@@ -315,6 +351,9 @@ export type TodoPlace = Pick<Todo, 'domainId' | 'skillId' | 'day'>;
 
 /** Everything about a countdown that its form sets. */
 export type CountdownInput = Pick<Countdown, 'title' | 'icon' | 'color' | 'day'>;
+
+/** Everything about a mind map that its form sets. */
+export type MindMapInput = Pick<MindMap, 'title' | 'icon' | 'color'>;
 
 /** A to-do sits in a domain or a skill, never both. */
 function onePlace(place: TodoPlace): TodoPlace {
@@ -734,6 +773,119 @@ export const useTrackerStore = create<TrackerStore>()(
           sync: markPending(state.sync, 'pendingCountdowns', [id], 'delete'),
         })),
 
+      addMindMap: (input) => {
+        const title = cleanMindTitle(input.title);
+        if (!title) return null;
+        const map: MindMap = { ...input, title, id: crypto.randomUUID(), createdAt: Date.now() };
+        set((state) => ({
+          mindMaps: [...state.mindMaps, map],
+          sync: markPending(state.sync, 'pendingMindMaps', [map.id], 'upsert'),
+        }));
+        return map.id;
+      },
+
+      updateMindMap: (id, input) => {
+        const title = cleanMindTitle(input.title);
+        if (!title) return;
+        set((state) => ({
+          mindMaps: state.mindMaps.map((map) =>
+            map.id === id ? { ...map, ...input, title } : map,
+          ),
+          sync: markPending(state.sync, 'pendingMindMaps', [id], 'upsert'),
+        }));
+      },
+
+      deleteMindMap: (id) =>
+        set((state) => {
+          const gone = state.mindNodes.filter((node) => node.mapId === id).map((node) => node.id);
+          let sync = markPending(state.sync, 'pendingMindNodes', gone, 'delete');
+          sync = markPending(sync, 'pendingMindMaps', [id], 'delete');
+          return {
+            mindMaps: state.mindMaps.filter((map) => map.id !== id),
+            mindNodes: state.mindNodes.filter((node) => node.mapId !== id),
+            sync,
+          };
+        }),
+
+      addMindNode: (mapId, parentId, rawTitle) => {
+        const title = cleanMindTitle(rawTitle, MIND_NODE_TITLE_MAX);
+        const state = get();
+        if (!title || !state.mindMaps.some((map) => map.id === mapId)) return null;
+        if (
+          parentId !== null &&
+          !state.mindNodes.some((n) => n.id === parentId && n.mapId === mapId)
+        ) {
+          return null;
+        }
+        const node: MindNode = {
+          id: crypto.randomUUID(),
+          mapId,
+          parentId,
+          title,
+          note: '',
+          done: false,
+          position: nextPosition(state.mindNodes, mapId, parentId),
+          createdAt: Date.now(),
+        };
+        set((current) => ({
+          mindNodes: [...current.mindNodes, node],
+          sync: markPending(current.sync, 'pendingMindNodes', [node.id], 'upsert'),
+        }));
+        return node.id;
+      },
+
+      updateMindNode: (id, patch) =>
+        set((state) => {
+          const clean: Partial<MindNode> = { ...patch };
+          if (patch.title !== undefined) {
+            const title = cleanMindTitle(patch.title, MIND_NODE_TITLE_MAX);
+            if (title) clean.title = title;
+            else delete clean.title;
+          }
+          if (patch.note !== undefined) clean.note = cleanMindNote(patch.note);
+          return {
+            mindNodes: state.mindNodes.map((node) =>
+              node.id === id ? { ...node, ...clean } : node,
+            ),
+            sync: markPending(state.sync, 'pendingMindNodes', [id], 'upsert'),
+          };
+        }),
+
+      moveMindNode: (id, direction) =>
+        set((state) => {
+          const node = state.mindNodes.find((n) => n.id === id);
+          if (!node) return state;
+          const siblings = state.mindNodes
+            .filter((n) => n.mapId === node.mapId && n.parentId === node.parentId)
+            .sort((a, b) => a.position - b.position || a.createdAt - b.createdAt);
+          const at = siblings.findIndex((n) => n.id === id);
+          const other = siblings[at + direction];
+          if (!other) return state;
+          // Renumber the siblings so equal positions from older data cannot stall a move.
+          const order = siblings.map((n) => n.id);
+          order[at] = other.id;
+          order[at + direction] = node.id;
+          const positions = new Map(order.map((nodeId, index) => [nodeId, index]));
+          const changed = siblings
+            .filter((n) => positions.get(n.id) !== n.position)
+            .map((n) => n.id);
+          return {
+            mindNodes: state.mindNodes.map((n) =>
+              positions.has(n.id) ? { ...n, position: positions.get(n.id)! } : n,
+            ),
+            sync: markPending(state.sync, 'pendingMindNodes', changed, 'upsert'),
+          };
+        }),
+
+      deleteMindNode: (id) =>
+        set((state) => {
+          const gone = new Set(branchIds(state.mindNodes, id));
+          return {
+            mindNodes: state.mindNodes.filter((node) => !gone.has(node.id)),
+            sync: markPending(state.sync, 'pendingMindNodes', [...gone], 'delete'),
+          };
+        }),
+
       fixRepeatedLooks: () => {
         const state = get();
         const fixes = planLookFixes(
@@ -976,6 +1128,8 @@ export const useTrackerStore = create<TrackerStore>()(
         debts,
         debtPayments,
         countdowns,
+        mindMaps,
+        mindNodes,
       }) =>
         set((state) => {
           // Restoring a backup replaces the account's data too: everything
@@ -993,6 +1147,8 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingDebtPayments', ids(state.debtPayments), 'delete');
           sync = markPending(sync, 'pendingDebts', ids(state.debts), 'delete');
           sync = markPending(sync, 'pendingCountdowns', ids(state.countdowns), 'delete');
+          sync = markPending(sync, 'pendingMindNodes', ids(state.mindNodes), 'delete');
+          sync = markPending(sync, 'pendingMindMaps', ids(state.mindMaps), 'delete');
           sync = markPending(sync, 'pendingSkills', ids(skills), 'upsert');
           sync = markPending(sync, 'pendingSessions', ids(sessions), 'upsert');
           sync = markPending(sync, 'pendingLibrary', ids(library), 'upsert');
@@ -1005,6 +1161,8 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingDebts', ids(debts), 'upsert');
           sync = markPending(sync, 'pendingDebtPayments', ids(debtPayments), 'upsert');
           sync = markPending(sync, 'pendingCountdowns', ids(countdowns), 'upsert');
+          sync = markPending(sync, 'pendingMindMaps', ids(mindMaps), 'upsert');
+          sync = markPending(sync, 'pendingMindNodes', ids(mindNodes), 'upsert');
           return {
             skills,
             sessions,
@@ -1018,6 +1176,8 @@ export const useTrackerStore = create<TrackerStore>()(
             debts,
             debtPayments,
             countdowns,
+            mindMaps,
+            mindNodes,
             activeTimer: null,
             sync,
           };
@@ -1043,6 +1203,8 @@ export const useTrackerStore = create<TrackerStore>()(
               debts: [],
               debtPayments: [],
               countdowns: [],
+              mindMaps: [],
+              mindNodes: [],
               activeTimer: null,
               // The lock belonged to whoever used the device before.
               badHabitLock: null,
@@ -1061,6 +1223,8 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingDebts', ids(state.debts), 'upsert');
           sync = markPending(sync, 'pendingDebtPayments', ids(state.debtPayments), 'upsert');
           sync = markPending(sync, 'pendingCountdowns', ids(state.countdowns), 'upsert');
+          sync = markPending(sync, 'pendingMindMaps', ids(state.mindMaps), 'upsert');
+          sync = markPending(sync, 'pendingMindNodes', ids(state.mindNodes), 'upsert');
           return { sync };
         }),
 
@@ -1079,6 +1243,8 @@ export const useTrackerStore = create<TrackerStore>()(
             pendingDebts,
             pendingDebtPayments,
             pendingCountdowns,
+            pendingMindMaps,
+            pendingMindNodes,
           } = state.sync;
 
           const skills = new Map(state.skills.map((skill) => [skill.id, skill]));
@@ -1163,6 +1329,19 @@ export const useTrackerStore = create<TrackerStore>()(
             else countdowns.set(row.id, row);
           }
 
+          const mindMaps = new Map(state.mindMaps.map((m) => [m.id, m]));
+          for (const { row, deleted } of changes.mindMaps) {
+            if (pendingMindMaps[row.id]) continue;
+            if (deleted) mindMaps.delete(row.id);
+            else mindMaps.set(row.id, row);
+          }
+          const mindNodes = new Map(state.mindNodes.map((n) => [n.id, n]));
+          for (const { row, deleted } of changes.mindNodes) {
+            if (pendingMindNodes[row.id]) continue;
+            if (deleted) mindNodes.delete(row.id);
+            else mindNodes.set(row.id, row);
+          }
+
           // A skill whose domain was deleted on another device stands alone.
           const ungrouped = [...skills.values()].map((skill) =>
             skill.domainId !== null && !domains.has(skill.domainId)
@@ -1179,6 +1358,9 @@ export const useTrackerStore = create<TrackerStore>()(
             checkIns: [...checkIns.values()].filter((c) => badHabits.has(c.habitId)),
             todos: [...todos.values()],
             countdowns: [...countdowns.values()],
+            mindMaps: [...mindMaps.values()],
+            // A map or branch deleted on another device takes its branches with it.
+            mindNodes: pruneMindNodes([...mindMaps.values()], [...mindNodes.values()]),
             moneySections: [...moneySections.values()],
             debts: [...debts.values()],
             // A debt deleted on another device takes its payments with it.
@@ -1222,6 +1404,8 @@ export const useTrackerStore = create<TrackerStore>()(
               pushed.debtPayments,
             ),
             pendingCountdowns: withoutAcknowledged(state.sync.pendingCountdowns, pushed.countdowns),
+            pendingMindMaps: withoutAcknowledged(state.sync.pendingMindMaps, pushed.mindMaps),
+            pendingMindNodes: withoutAcknowledged(state.sync.pendingMindNodes, pushed.mindNodes),
           },
         })),
 
@@ -1244,6 +1428,8 @@ export const useTrackerStore = create<TrackerStore>()(
         debts,
         debtPayments,
         countdowns,
+        mindMaps,
+        mindNodes,
         activeTimer,
         theme,
         surface,
@@ -1251,6 +1437,8 @@ export const useTrackerStore = create<TrackerStore>()(
         badHabitLock,
       }) => ({
         countdowns,
+        mindMaps,
+        mindNodes,
         skills,
         sessions,
         library,
@@ -1379,6 +1567,18 @@ export const useTrackerStore = create<TrackerStore>()(
             pendingCountdowns: {},
           };
         }
+        // v17 predates mind maps; their own cursor starts empty so the first
+        // sync pulls any made on another device.
+        if (version < 18) {
+          state.mindMaps = [];
+          state.mindNodes = [];
+          state.sync = {
+            ...(state.sync ?? initialSyncState),
+            mindMapCursor: null,
+            pendingMindMaps: {},
+            pendingMindNodes: {},
+          };
+        }
         // v13 predates debts.
         if (version < 14) {
           state.debts = [];
@@ -1422,6 +1622,8 @@ export function hasPendingChanges(sync: SyncState): boolean {
     sync.pendingDebts,
     sync.pendingDebtPayments,
     sync.pendingCountdowns,
+    sync.pendingMindMaps,
+    sync.pendingMindNodes,
   ].some((pending) => Object.keys(pending).length > 0);
 }
 

@@ -87,7 +87,7 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 
 ### Mind maps
 
-- **🌳 Mind maps**: Separate maps for separate ideas. Put one in the middle (Travel), grow branches from it (India, Germany) and branches from those (Mumbai, Berlin), as deep as you like. Tick off what you have explored, keep a note on any branch, fold branches away, and see how much of each branch is done. Left to right on a wide screen, top to bottom on a phone.
+- **🌳 Mind maps**: Separate maps for separate ideas. Put one in the middle (Travel), grow branches from it (India, Germany) and branches from those (Mumbai, Berlin), as deep as you like. Tick off what you have explored, keep a note on any branch, fold branches away, and see how much of each branch is done. Drawn as a tree of boxes joined by curved arrows.
 
 ### Your data
 

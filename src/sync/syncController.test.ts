@@ -16,6 +16,8 @@ const EMPTY: RemoteChanges = {
   debts: [],
   debtPayments: [],
   countdowns: [],
+  mindMaps: [],
+  mindNodes: [],
   cursors: {
     cursor: null,
     libraryCursor: null,
@@ -24,6 +26,7 @@ const EMPTY: RemoteChanges = {
     todoCursor: null,
     moneyCursor: null,
     countdownCursor: null,
+    mindMapCursor: null,
   },
 };
 

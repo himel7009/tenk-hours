@@ -90,6 +90,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
     );
     expect(parseBackup(json).checkIns).toEqual([]);
@@ -110,6 +112,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
     );
     expect(parseBackup(json).skills[0]?.domainId).toBeNull();
@@ -130,6 +134,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
     );
     expect(parseBackup(json).library[0]?.url).toBe('');
@@ -156,6 +162,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
       skills: [
         skill('00000000-0000-4000-8000-0000000000a1', '#1f8a70'),
@@ -182,6 +190,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
       version: 1,
       skills: [oldSkill],
@@ -210,6 +220,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
     );
     expect(parseBackup(json)).toEqual({
@@ -225,6 +237,8 @@ describe('backup', () => {
       debts: [],
       debtPayments: [],
       countdowns: [],
+      mindMaps: [],
+      mindNodes: [],
     });
   });
 
@@ -243,6 +257,8 @@ describe('backup', () => {
         debts: [],
         debtPayments: [],
         countdowns: [],
+        mindMaps: [],
+        mindNodes: [],
       }),
     );
     expect(parseBackup(json).sessions).toEqual([]);
@@ -267,6 +283,8 @@ describe('backup', () => {
           debts: [],
           debtPayments: [],
           countdowns: [],
+          mindMaps: [],
+          mindNodes: [],
         }),
       }),
       'session that cannot be read',
@@ -290,6 +308,8 @@ describe('countdowns in backups', () => {
     moneyEntries: [],
     debts: [],
     debtPayments: [],
+    mindMaps: [],
+    mindNodes: [],
   };
 
   it('round-trips a countdown and cleans what it cannot trust', () => {
@@ -314,5 +334,72 @@ describe('countdowns in backups', () => {
     const old: Record<string, unknown> = { ...createBackup({ ...empty, countdowns: [] }) };
     delete old.countdowns;
     expect(parseBackup(JSON.stringify(old)).countdowns).toEqual([]);
+  });
+});
+
+describe('mind maps in backups', () => {
+  const empty = {
+    skills: [],
+    sessions: [],
+    library: [],
+    domains: [],
+    badHabits: [],
+    checkIns: [],
+    todos: [],
+    moneySections: [],
+    moneyEntries: [],
+    debts: [],
+    debtPayments: [],
+    countdowns: [],
+    mindMaps: [],
+    mindNodes: [],
+  };
+  const map = {
+    id: '1b2c4d6e-8f1a-4b3c-9d5e-7f9a1b3c5d70',
+    title: 'Travel',
+    icon: '✈️',
+    color: 'sky',
+    createdAt: 1,
+  };
+  const india = {
+    id: '1b2c4d6e-8f1a-4b3c-9d5e-7f9a1b3c5d71',
+    mapId: map.id,
+    parentId: null,
+    title: ' India ',
+    note: 'Winter',
+    done: false,
+    position: 0,
+    createdAt: 2,
+  };
+  const mumbai = {
+    ...india,
+    id: '1b2c4d6e-8f1a-4b3c-9d5e-7f9a1b3c5d72',
+    parentId: india.id,
+    title: 'Mumbai',
+    done: true,
+  };
+
+  it('round-trips maps with their branches', () => {
+    const json = JSON.stringify(
+      createBackup({ ...empty, mindMaps: [map] as never, mindNodes: [india, mumbai] }),
+    );
+    const parsed = parseBackup(json);
+    expect(parsed.mindMaps).toEqual([map]);
+    expect(parsed.mindNodes).toEqual([{ ...india, title: 'India' }, mumbai]);
+  });
+
+  it('drops branches with nothing to grow from', () => {
+    const lost = { ...mumbai, id: '1b2c4d6e-8f1a-4b3c-9d5e-7f9a1b3c5d73', parentId: mumbai.id };
+    const json = JSON.stringify(
+      createBackup({ ...empty, mindMaps: [map] as never, mindNodes: [lost] }),
+    );
+    expect(parseBackup(json).mindNodes).toEqual([]);
+  });
+
+  it('reads backups from before mind maps as having none', () => {
+    const old: Record<string, unknown> = { ...createBackup(empty) };
+    delete old.mindMaps;
+    delete old.mindNodes;
+    expect(parseBackup(JSON.stringify(old)).mindMaps).toEqual([]);
   });
 });

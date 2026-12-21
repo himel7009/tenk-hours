@@ -72,6 +72,13 @@ const USE_CASES: UseCase[] = [
     where: 'Library',
   },
   {
+    title: 'Map out an idea, branch by branch',
+    what: 'Start a mind map with one idea in the middle and grow branches out of it, and branches out of those, as deep as you need. Tick off each branch once it is explored.',
+    example:
+      '"Travel" branches into India, Germany, Dubai and USA. India grows Mumbai, Himachal Pradesh and Kolkata; Germany grows Frankfurt and Berlin. After the Mumbai trip, India shows 1/3 explored.',
+    where: 'Mind maps',
+  },
+  {
     title: 'Stay away from a bad habit',
     what: 'Answer once a day: clean or slipped. Tenk counts clean days in a row and shows which weekdays are hardest. A PIN can hide them on a shared device.',
     example:

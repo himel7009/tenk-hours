@@ -14,9 +14,26 @@ import {
   type MindTreeNode,
 } from '../../domain/mindMaps';
 import type { SkillColor } from '../../domain/types';
+import { usePersistentState } from '../../components/usePersistentState';
 import { useTrackerStore } from '../../store/trackerStore';
 import styles from './mindMaps.module.css';
 import { useDeleteBranch } from './useDeleteBranch';
+
+/** How branch boxes are drawn, chosen per browser. */
+const SHAPES = [
+  { id: 'capsule', label: 'Capsules', icon: 'M5 4h6a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8z' },
+  {
+    id: 'leaf',
+    label: 'Leaves',
+    icon: 'M7 3.5h6.5v5A4.5 4.5 0 0 1 9 13H2.5V8A4.5 4.5 0 0 1 7 3.5z',
+  },
+  {
+    id: 'box',
+    label: 'Boxes',
+    icon: 'M4 4h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  },
+] as const;
+type Shape = (typeof SHAPES)[number]['id'];
 
 /** Stands for the centre of the map where an add field can open. */
 export const ROOT = 'root' as const;
@@ -210,13 +227,35 @@ export function MindTree({
     drag.current = null;
   };
 
+  const [storedShape, setShape] = usePersistentState<string>('tenk.mindShape', 'capsule');
+  const shape: Shape = SHAPES.some((s) => s.id === storedShape)
+    ? (storedShape as Shape)
+    : 'capsule';
+
   const showChildren = tree.branches.length > 0 || addingTo === ROOT;
   const shared = { map, folded, addingTo, onToggleFold, onOpenAdd, onCloseAdd, onEdit };
 
   return (
-    <div className={styles.treePanel} data-full={full || undefined}>
+    <div className={styles.treePanel} data-full={full || undefined} data-shape={shape}>
       <div className={styles.toolbar} role="toolbar" aria-label="Map view">
         {full && <span className={styles.toolbarTitle}>{map.title}</span>}
+        <div className={styles.shapes} role="group" aria-label="Shape">
+          {SHAPES.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={styles.tool}
+              aria-pressed={shape === option.id}
+              aria-label={option.label}
+              title={option.label}
+              onClick={() => setShape(option.id)}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d={option.icon} />
+              </svg>
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className={styles.tool}

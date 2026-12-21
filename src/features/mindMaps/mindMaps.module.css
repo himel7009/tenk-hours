@@ -235,6 +235,24 @@
   stroke-linecap: round;
 }
 
+.shapes {
+  display: flex;
+  gap: var(--space-1);
+  margin-right: auto;
+  padding-right: var(--space-2);
+}
+
+.toolbarTitle + .shapes {
+  margin-right: var(--space-2);
+  border-right: 1px solid var(--line);
+}
+
+.shapes .tool svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 1.5;
+}
+
 .zoomLevel {
   min-width: 3.25rem;
 }
@@ -578,6 +596,50 @@
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
+}
+
+/*
+ * Shapes. Boxes are the rules above; capsules round every end into a pill,
+ * leaves round two opposite corners. The centre follows, a size larger.
+ */
+.treePanel[data-shape='capsule'] .centre {
+  padding-inline: var(--space-5) var(--space-3);
+  border-radius: 999px;
+}
+
+.treePanel[data-shape='capsule'] .node {
+  padding-left: var(--space-1);
+  border-radius: 999px;
+}
+
+.treePanel[data-shape='capsule'] .node:not(:has(.fold)) {
+  padding-right: var(--space-2);
+}
+
+.treePanel[data-shape='capsule'] .nodeTitle {
+  border-radius: 999px;
+}
+
+.treePanel[data-shape='capsule'] .addInput {
+  border-radius: 999px;
+}
+
+.treePanel[data-shape='leaf'] .centre {
+  padding-inline: var(--space-5) var(--space-4);
+  border-radius: 30px 6px;
+}
+
+.treePanel[data-shape='leaf'] .node {
+  padding-left: var(--space-2);
+  border-radius: 22px 3px;
+}
+
+.treePanel[data-shape='leaf'] .node[data-depth='1'] {
+  border-radius: 26px 4px;
+}
+
+.treePanel[data-shape='leaf'] .addInput {
+  border-radius: 16px 4px;
 }
 
 /* The branch dialog. */

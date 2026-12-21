@@ -442,10 +442,8 @@ connector. If the code goes first, sync
 fails for signed-in users until the migration is applied (their data stays
 safe on the device and syncs afterwards).
 
-All twenty-one migrations in `supabase/migrations/` up to
-`20261129150000_countdowns.sql` are applied to the live project as of
-2026-11-29. `20261221120000_mind_maps.sql` must be applied before the mind
-maps change reaches `main`.
+All twenty-two migrations in `supabase/migrations/` are applied to the live
+project as of 2026-12-21 (the last, `mind_maps`, on that day).
 
 ## Releases
 

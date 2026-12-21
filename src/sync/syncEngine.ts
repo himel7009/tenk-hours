@@ -2,6 +2,7 @@ import type { Debt, DebtPayment } from '../domain/debts';
 import type { MoneyEntry, MoneySection } from '../domain/money';
 import type { Todo } from '../domain/todos';
 import type { Countdown } from '../domain/countdowns';
+import type { MindMap, MindNode } from '../domain/mindMaps';
 import type { BadHabit, CheckIn } from '../domain/badHabits';
 import type { Domain } from '../domain/domains';
 import type { LibraryItem } from '../domain/library';
@@ -30,6 +31,8 @@ export interface SyncableStore {
     debts: Debt[];
     debtPayments: DebtPayment[];
     countdowns: Countdown[];
+    mindMaps: MindMap[];
+    mindNodes: MindNode[];
     sync: SyncState;
     acknowledgePush(pushed: PushedRevisions): void;
     applyRemoteChanges(changes: RemoteChanges): void;
@@ -55,6 +58,8 @@ export interface PushSource {
   debts: Debt[];
   debtPayments: DebtPayment[];
   countdowns: Countdown[];
+  mindMaps: MindMap[];
+  mindNodes: MindNode[];
   sync: SyncState;
 }
 
@@ -97,6 +102,8 @@ export function planPush(source: PushSource): PlannedPush {
     debts: {},
     debtPayments: {},
     countdowns: {},
+    mindMaps: {},
+    mindNodes: {},
   };
   const skillIds = new Set(source.skills.map((skill) => skill.id));
   const habitIds = new Set(source.badHabits.map((habit) => habit.id));
@@ -131,6 +138,12 @@ export function planPush(source: PushSource): PlannedPush {
     revisions.debtPayments,
   );
   const countdowns = collect(sync.pendingCountdowns, source.countdowns, revisions.countdowns);
+  const mindMapIds = new Set(source.mindMaps.map((map) => map.id));
+  const mindMaps = collect(sync.pendingMindMaps, source.mindMaps, revisions.mindMaps);
+  // A branch of a map that is gone locally has nothing to attach to remotely.
+  const mindNodes = collect(sync.pendingMindNodes, source.mindNodes, revisions.mindNodes, (n) =>
+    mindMapIds.has(n.mapId),
+  );
 
   return {
     batch: {
@@ -158,6 +171,10 @@ export function planPush(source: PushSource): PlannedPush {
       debtPaymentDeletes: debtPayments.deletes,
       countdownUpserts: countdowns.upserts,
       countdownDeletes: countdowns.deletes,
+      mindMapUpserts: mindMaps.upserts,
+      mindMapDeletes: mindMaps.deletes,
+      mindNodeUpserts: mindNodes.upserts,
+      mindNodeDeletes: mindNodes.deletes,
     },
     revisions,
   };
@@ -186,6 +203,7 @@ export async function syncOnce(remote: RemoteStore, store: SyncableStore): Promi
     todoCursor,
     moneyCursor,
     countdownCursor,
+    mindMapCursor,
   } = store.getState().sync;
   const changes = await remote.pull({
     cursor,
@@ -195,6 +213,7 @@ export async function syncOnce(remote: RemoteStore, store: SyncableStore): Promi
     todoCursor,
     moneyCursor,
     countdownCursor,
+    mindMapCursor,
   });
   store.getState().applyRemoteChanges(changes);
 }

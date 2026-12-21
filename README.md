@@ -85,6 +85,10 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 - **📚 Books and courses**: Progress in chapters, pages or lessons with the percent done and what is left, the one to start on next, a free-text bookmark ("Video 12 at 34:10"), notes and a link to the course or playlist.
 - **🔖 Saved for later**: Keep courses and books you have found but not started. Start one with a click when you are ready.
 
+### Mind maps
+
+- **🌳 Mind maps**: Separate maps for separate ideas. Put one in the middle (Travel), grow branches from it (India, Germany) and branches from those (Mumbai, Berlin), as deep as you like. Tick off what you have explored, keep a note on any branch, fold branches away, and see how much of each branch is done. Left to right on a wide screen, top to bottom on a phone.
+
 ### Your data
 
 - **☁️ Optional cloud sync**: Sign in with Google or email to keep every device in step. Works offline and catches up when the connection returns.

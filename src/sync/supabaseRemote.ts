@@ -7,6 +7,14 @@ import {
 } from '../domain/money';
 import { cleanTodoTitle, TODO_URL_MAX, type Todo } from '../domain/todos';
 import { cleanCountdownTitle, type Countdown } from '../domain/countdowns';
+import {
+  cleanMindNote,
+  cleanMindTitle,
+  MIND_NODE_TITLE_MAX,
+  sortParentsFirst,
+  type MindMap,
+  type MindNode,
+} from '../domain/mindMaps';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BadHabit, CheckIn, CheckInStatus } from '../domain/badHabits';
 import type { Domain } from '../domain/domains';
@@ -147,7 +155,32 @@ interface CountdownRow {
   deleted_at: string | null;
 }
 
+interface MindMapRow {
+  id: string;
+  title: string;
+  icon: string;
+  color: SkillColor;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+interface MindNodeRow {
+  id: string;
+  map_id: string;
+  parent_id: string | null;
+  title: string;
+  note: string;
+  done: boolean;
+  position: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 type Table =
+  | 'mind_maps'
+  | 'mind_map_nodes'
   | 'countdowns'
   | 'skills'
   | 'sessions'
@@ -160,6 +193,10 @@ type Table =
   | 'money_entries'
   | 'money_debts'
   | 'money_debt_payments';
+
+const MIND_MAP_COLUMNS = 'id,title,icon,color,created_at,updated_at,deleted_at';
+const MIND_NODE_COLUMNS =
+  'id,map_id,parent_id,title,note,done,position,created_at,updated_at,deleted_at';
 
 const COUNTDOWN_COLUMNS = 'id,title,icon,color,day,created_at,updated_at,deleted_at';
 
@@ -267,6 +304,60 @@ function fromCountdownRow(row: CountdownRow): RemoteRow<Countdown> {
       icon: row.icon,
       color: isSkillColor(row.color) ? row.color : 'cobalt',
       day: row.day,
+      createdAt: Date.parse(row.created_at),
+    },
+  };
+}
+
+function toMindMapRow(map: MindMap) {
+  return {
+    id: map.id,
+    title: cleanMindTitle(map.title) || 'Untitled',
+    icon: map.icon.slice(0, 16) || '🧭',
+    color: isSkillColor(map.color) ? map.color : 'cobalt',
+    created_at: new Date(map.createdAt).toISOString(),
+    deleted_at: null,
+  };
+}
+
+function fromMindMapRow(row: MindMapRow): RemoteRow<MindMap> {
+  return {
+    deleted: row.deleted_at !== null,
+    row: {
+      id: row.id,
+      title: row.title,
+      icon: row.icon,
+      color: isSkillColor(row.color) ? row.color : 'cobalt',
+      createdAt: Date.parse(row.created_at),
+    },
+  };
+}
+
+function toMindNodeRow(node: MindNode) {
+  return {
+    id: node.id,
+    map_id: node.mapId,
+    parent_id: node.parentId,
+    title: cleanMindTitle(node.title, MIND_NODE_TITLE_MAX) || 'Untitled',
+    note: cleanMindNote(node.note),
+    done: node.done,
+    position: clamp(node.position, 0, 1_000_000),
+    created_at: new Date(node.createdAt).toISOString(),
+    deleted_at: null,
+  };
+}
+
+function fromMindNodeRow(row: MindNodeRow): RemoteRow<MindNode> {
+  return {
+    deleted: row.deleted_at !== null,
+    row: {
+      id: row.id,
+      mapId: row.map_id,
+      parentId: row.parent_id,
+      title: row.title,
+      note: row.note,
+      done: row.done,
+      position: row.position,
       createdAt: Date.parse(row.created_at),
     },
   };
@@ -705,6 +796,11 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       await softDelete('money_debts', batch.debtDeletes);
       await upsert('countdowns', batch.countdownUpserts.map(toCountdownRow));
       await softDelete('countdowns', batch.countdownDeletes);
+      // A map before its nodes, and parents before children; deletes the other way.
+      await upsert('mind_maps', batch.mindMapUpserts.map(toMindMapRow));
+      await upsert('mind_map_nodes', sortParentsFirst(batch.mindNodeUpserts).map(toMindNodeRow));
+      await softDelete('mind_map_nodes', batch.mindNodeDeletes);
+      await softDelete('mind_maps', batch.mindMapDeletes);
     },
 
     async pull({
@@ -715,7 +811,18 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       todoCursor,
       moneyCursor,
       countdownCursor,
+      mindMapCursor,
     }: SyncCursors): Promise<RemoteChanges> {
+      const mindMapRows = await fetchChanged<MindMapRow>(
+        'mind_maps',
+        MIND_MAP_COLUMNS,
+        mindMapCursor,
+      );
+      const mindNodeRows = await fetchChanged<MindNodeRow>(
+        'mind_map_nodes',
+        MIND_NODE_COLUMNS,
+        mindMapCursor,
+      );
       const countdownRows = await fetchChanged<CountdownRow>(
         'countdowns',
         COUNTDOWN_COLUMNS,
@@ -770,6 +877,7 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
           ...debtPaymentRows,
         ]),
         countdownCursor: advance(countdownCursor, countdownRows),
+        mindMapCursor: advance(mindMapCursor, [...mindMapRows, ...mindNodeRows]),
       };
       // Nothing newer turned up, so later pulls from here can skip the overlap.
       if (next.cursor !== null && next.cursor === cursor) settled.add(cursor);
@@ -787,6 +895,9 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       if (next.countdownCursor !== null && next.countdownCursor === countdownCursor) {
         settled.add(countdownCursor);
       }
+      if (next.mindMapCursor !== null && next.mindMapCursor === mindMapCursor) {
+        settled.add(mindMapCursor);
+      }
 
       return {
         skills: skillRows.map(fromSkillRow),
@@ -801,6 +912,8 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
         debts: debtRows.map(fromDebtRow),
         debtPayments: debtPaymentRows.map(fromDebtPaymentRow),
         countdowns: countdownRows.map(fromCountdownRow),
+        mindMaps: mindMapRows.map(fromMindMapRow),
+        mindNodes: mindNodeRows.map(fromMindNodeRow),
         cursors: next,
       };
     },

@@ -2,6 +2,7 @@ import type { Debt, DebtId, DebtPayment } from '../domain/debts';
 import type { MoneyEntry, MoneyEntryId, MoneySection, MoneySectionId } from '../domain/money';
 import type { Todo, TodoId } from '../domain/todos';
 import type { Countdown, CountdownId } from '../domain/countdowns';
+import type { MindMap, MindMapId, MindNode, MindNodeId } from '../domain/mindMaps';
 import type { BadHabit, BadHabitId, CheckIn } from '../domain/badHabits';
 import type { Domain, DomainId } from '../domain/domains';
 import type { LibraryItem, LibraryItemId } from '../domain/library';
@@ -37,6 +38,8 @@ export interface SyncState {
   moneyCursor: string | null;
   /** The same for countdowns. */
   countdownCursor: string | null;
+  /** The same for mind maps and their nodes, which share one. */
+  mindMapCursor: string | null;
   /** Counter bumped on every local change while an account owns the data. */
   rev: number;
   pendingSkills: Record<SkillId, PendingChange>;
@@ -51,6 +54,8 @@ export interface SyncState {
   pendingDebts: Record<DebtId, PendingChange>;
   pendingDebtPayments: Record<string, PendingChange>;
   pendingCountdowns: Record<CountdownId, PendingChange>;
+  pendingMindMaps: Record<MindMapId, PendingChange>;
+  pendingMindNodes: Record<MindNodeId, PendingChange>;
 }
 
 export const initialSyncState: SyncState = {
@@ -62,6 +67,7 @@ export const initialSyncState: SyncState = {
   todoCursor: null,
   moneyCursor: null,
   countdownCursor: null,
+  mindMapCursor: null,
   rev: 0,
   pendingSkills: {},
   pendingSessions: {},
@@ -75,6 +81,8 @@ export const initialSyncState: SyncState = {
   pendingDebts: {},
   pendingDebtPayments: {},
   pendingCountdowns: {},
+  pendingMindMaps: {},
+  pendingMindNodes: {},
 };
 
 export interface RemoteRow<T> {
@@ -96,6 +104,8 @@ export interface RemoteChanges {
   debts: RemoteRow<Debt>[];
   debtPayments: RemoteRow<DebtPayment>[];
   countdowns: RemoteRow<Countdown>[];
+  mindMaps: RemoteRow<MindMap>[];
+  mindNodes: RemoteRow<MindNode>[];
   /** Cursors to store for the next pull. */
   cursors: SyncCursors;
 }
@@ -108,6 +118,7 @@ export interface SyncCursors {
   todoCursor: string | null;
   moneyCursor: string | null;
   countdownCursor: string | null;
+  mindMapCursor: string | null;
 }
 
 export interface PushBatch {
@@ -135,6 +146,10 @@ export interface PushBatch {
   debtPaymentDeletes: string[];
   countdownUpserts: Countdown[];
   countdownDeletes: CountdownId[];
+  mindMapUpserts: MindMap[];
+  mindMapDeletes: MindMapId[];
+  mindNodeUpserts: MindNode[];
+  mindNodeDeletes: MindNodeId[];
 }
 
 /** The revisions a push covered, so only unchanged entries are cleared. */
@@ -151,6 +166,8 @@ export interface PushedRevisions {
   debts: Record<DebtId, number>;
   debtPayments: Record<string, number>;
   countdowns: Record<CountdownId, number>;
+  mindMaps: Record<MindMapId, number>;
+  mindNodes: Record<MindNodeId, number>;
 }
 
 /**

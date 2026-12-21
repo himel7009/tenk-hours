@@ -390,6 +390,30 @@ domains do (`sync.domainCursor`).
   `RemoteChanges`, a storage `migrate` step, and live updates (the
   `supabase_realtime` publication and `LIVE_TABLES`).
 
+## Mind maps
+
+`features/mindMaps/` is the Mind maps page (`/mind-maps`, a card per map) and
+each map's page (`/mind-maps/:mapId`), logic in `domain/mindMaps.ts`.
+`MindMap` (table `mind_maps`) is the idea in the middle, with a title, icon
+and colour (appearance kind `mindMap`). `MindNode` (table `mind_map_nodes`) is
+one branch: `parentId` null grows from the centre, otherwise from another
+branch of the same map (the composite foreign keys enforce it). `done` ticks
+it off as explored, `position` orders siblings, `note` is free text.
+
+- `buildMindTree` nests the flat list, counts `descendants` and
+  `descendantsDone` per branch, and gives each main branch a colour of its own
+  (never the map's), inherited below. Colours are derived, not stored.
+- Deleting a branch deletes everything under it (`branchIds`); deleting a map
+  deletes its branches. Branches left with no map or parent, from another
+  device or a backup, are dropped by `pruneMindNodes`.
+- Both tables share one sync cursor (`sync.mindMapCursor`, storage v18) and
+  are in backups (v6) and live updates. Pushes send parents first
+  (`sortParentsFirst`).
+- Drawn as nested lists with CSS connector lines: left to right on wide
+  screens (the panel scrolls sideways), an indented outline below 40rem.
+  The add field stays open after Enter so siblings go in quickly. Folded
+  branches are remembered per map and browser (`tenk.mindFolded.<id>`).
+
 ## Sync timing
 
 A local change is pushed about a second after it is made (`PUSH_DEBOUNCE_MS`).
@@ -418,8 +442,10 @@ connector. If the code goes first, sync
 fails for signed-in users until the migration is applied (their data stays
 safe on the device and syncs afterwards).
 
-All twenty-one migrations in `supabase/migrations/` are applied to the live
-project as of 2026-11-29.
+All twenty-one migrations in `supabase/migrations/` up to
+`20261129150000_countdowns.sql` are applied to the live project as of
+2026-11-29. `20261221120000_mind_maps.sql` must be applied before the mind
+maps change reaches `main`.
 
 ## Releases
 

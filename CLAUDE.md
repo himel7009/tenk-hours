@@ -409,8 +409,13 @@ it off as explored, `position` orders siblings, `note` is free text.
 - Both tables share one sync cursor (`sync.mindMapCursor`, storage v18) and
   are in backups (v6) and live updates. Pushes send parents first
   (`sortParentsFirst`).
-- Drawn as nested lists with CSS connector lines: left to right on wide
-  screens (the panel scrolls sideways), an indented outline below 40rem.
+- Drawn as a tree, left to right on every screen (the panel scrolls
+  sideways): nested lists lay out the boxes, and `MindTree` measures them
+  after each render and on resize to draw curved arrows in one SVG behind
+  them, from each box's right edge (`data-mind-out`, where the fold button
+  sits) to its branches' left edges (`data-mind-in`). Folded branches draw
+  no arrows. Until 2026-12-21 straight CSS lines joined them and phones got
+  an indented outline; the user asked for NotebookLM-style curves instead.
   The add field stays open after Enter so siblings go in quickly. Folded
   branches are remembered per map and browser (`tenk.mindFolded.<id>`).
 

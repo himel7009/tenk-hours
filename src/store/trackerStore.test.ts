@@ -257,3 +257,34 @@ describe('to-do links', () => {
     expect(store().todos[0]?.url).toBe('https://example.com/notes');
   });
 });
+
+describe('mind map branches', () => {
+  beforeEach(() => resetTrackerStore());
+
+  it('deletes a branch with what grows from it, and undoes that', () => {
+    const mapId = store().addMindMap({ title: 'Travel', icon: '✈️', color: 'cobalt' })!;
+    const india = store().addMindNode(mapId, null, 'India')!;
+    store().addMindNode(mapId, india, 'Mumbai');
+    store().addMindNode(mapId, null, 'Germany');
+
+    const removed = store().deleteMindNode(india);
+    expect(removed.map((n) => n.title).sort()).toEqual(['India', 'Mumbai']);
+    expect(store().mindNodes.map((n) => n.title)).toEqual(['Germany']);
+
+    store().restoreMindNodes(removed);
+    expect(
+      store()
+        .mindNodes.map((n) => n.title)
+        .sort(),
+    ).toEqual(['Germany', 'India', 'Mumbai']);
+  });
+
+  it('does not bring back branches whose map is gone', () => {
+    const mapId = store().addMindMap({ title: 'Travel', icon: '✈️', color: 'cobalt' })!;
+    const india = store().addMindNode(mapId, null, 'India')!;
+    const removed = store().deleteMindNode(india);
+    store().deleteMindMap(mapId);
+    store().restoreMindNodes(removed);
+    expect(store().mindNodes).toEqual([]);
+  });
+});

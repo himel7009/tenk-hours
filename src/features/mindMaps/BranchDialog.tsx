@@ -9,10 +9,10 @@ import {
   MIND_NODE_TITLE_MAX,
   type MindTreeNode,
 } from '../../domain/mindMaps';
-import { useToastStore } from '../../store/toastStore';
 import { useTrackerStore } from '../../store/trackerStore';
 import formStyles from '../skills/SkillFormDialog.module.css';
 import styles from './mindMaps.module.css';
+import { useDeleteBranch } from './useDeleteBranch';
 
 interface BranchDialogProps {
   branch: MindTreeNode;
@@ -36,14 +36,12 @@ export function BranchDialog({
   const { node, descendants } = branch;
   const updateMindNode = useTrackerStore((state) => state.updateMindNode);
   const moveMindNode = useTrackerStore((state) => state.moveMindNode);
-  const deleteMindNode = useTrackerStore((state) => state.deleteMindNode);
-  const toast = useToastStore((state) => state.show);
+  const deleteBranch = useDeleteBranch();
 
   const [title, setTitle] = useState(node.title);
   const [note, setNote] = useState(node.note);
   const [done, setDone] = useState(node.done);
   const [error, setError] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -122,31 +120,16 @@ export function BranchDialog({
             {error}
           </p>
         )}
-        {confirmDelete && (
-          <p className={formStyles.error} role="alert">
-            {descendants === 0
-              ? `Delete ${node.title}?`
-              : `Delete ${node.title} and the ${descendants} ${descendants === 1 ? 'branch' : 'branches'} growing from it?`}
-          </p>
-        )}
-
         <div className={formStyles.actions}>
-          {confirmDelete ? (
-            <Button
-              variant="danger"
-              onClick={() => {
-                deleteMindNode(node.id);
-                toast(`Deleted ${node.title}`);
-                onClose();
-              }}
-            >
-              Delete branch
-            </Button>
-          ) : (
-            <Button variant="quiet" onClick={() => setConfirmDelete(true)}>
-              Delete
-            </Button>
-          )}
+          <Button
+            variant="quiet"
+            onClick={() => {
+              onClose();
+              deleteBranch(node.id);
+            }}
+          >
+            {descendants === 0 ? 'Delete branch' : `Delete with ${descendants} below`}
+          </Button>
           <span className={formStyles.spacer} />
           <Button variant="quiet" onClick={onClose}>
             Cancel

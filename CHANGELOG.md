@@ -4,6 +4,7 @@ Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
 ## 2026-12-21
 
+- **Mind maps look like a tree.** Branches are rounded boxes joined by curved arrows in their branch's colour, flowing from each box to the ones growing out of it. A round button on a box's right edge folds its branches away or opens them again. Phones show the same tree and scroll sideways.
 - **Mind maps.** A new Mind maps page holds as many maps as you like, each with one idea in the middle and branches growing out of it, branch from branch, as deep as you need: Travel, then India and Germany, then Mumbai and Berlin. Type a branch and press Enter to add the next one straight away. Tick a branch off once you have explored it, add a note, move it up or down, or fold it away. Each branch shows how many of the branches under it are done. On a wide screen the map spreads left to right; on a phone it reads top to bottom like an outline. Maps sync between your devices and are in backups.
 
 ## 2026-12-16

@@ -18,6 +18,7 @@ const EMPTY: RemoteChanges = {
   countdowns: [],
   mindMaps: [],
   mindNodes: [],
+  weeklyReviews: [],
   cursors: {
     cursor: null,
     libraryCursor: null,
@@ -27,6 +28,7 @@ const EMPTY: RemoteChanges = {
     moneyCursor: null,
     countdownCursor: null,
     mindMapCursor: null,
+    weeklyReviewCursor: null,
   },
 };
 

@@ -61,6 +61,11 @@ export interface Skill {
    */
   addedDays?: DayKey[];
   skippedDays?: DayKey[];
+  /**
+   * When and where it happens: "After breakfast, at my desk". Set on the
+   * tracker's page and shown on Today until the goal is met. '' is none.
+   */
+  cue?: string;
   createdAt: number;
 }
 
@@ -134,6 +139,12 @@ export function isSkillColor(value: unknown): value is SkillColor {
 export function isCustomColor(color: SkillColor): color is `#${string}` {
   return HEX_COLOR.test(color);
 }
+
+export const CUE_MAX = 120;
+
+/** A when-and-where line as stored: one line, trimmed, within the limit. */
+export const cleanCue = (text: string): string =>
+  text.replace(/\s+/g, ' ').trim().slice(0, CUE_MAX);
 
 export const DEFAULT_TARGET_HOURS = 10_000;
 export const DEFAULT_DAILY_GOAL_MINUTES = 60;

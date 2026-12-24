@@ -63,6 +63,9 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 - **🚫 Bad habits**: Habits you want to quit, with a daily yes or no check-in, a streak of clean days and your clean rate over the last 30 days, optionally hidden behind a PIN. Each has its own page with a calendar, its weak spots (riskiest weekday, usual gap between slips, the trend) and a month-by-month report.
 - **🧭 Groups**: Optionally give related skills and projects the same group when you add or edit them, such as AI holding machine learning and deep learning. A group shows the combined hours of everything in it, a daily plan made of its skills' daily goals with today's progress against it, and a streak of its own.
 - **🟩 Activity calendar**: A GitHub-style year of squares, one per day, shaded by the time you put in. For everything together, for each group and for each skill, habit and project, with past years a click away.
+- **⭐ Do first**: Star up to three to-dos to lead today's list. The choice lasts for the day.
+- **📍 When and where**: Tie a skill, habit or project to a moment and a place; Today shows it until the goal is met.
+- **📝 Weekly review**: Two questions and one focus for the week after, in the week report. The focus stays on Today all week.
 - **⏳ Countdowns**: Days to count down to, such as an exam or a thesis defence, nearest first, with the days left in big figures.
 - **🗓️ Hours calendar**: A month calendar where each day glows brighter the more hours you put in across everything (fixed two-hour steps, 10h+ glows), or shows an emoji per step, with the month's total and your best day.
 - **💸 Money**: Budgets per section (personal, meal, fund, your own), expenses written as "130 bus", money moved between sections, what is left and a fair daily amount, a report by day, week or month with spending by kind, debts you owe or are owed with deadlines and part payments, and import from a monthly expense sheet.

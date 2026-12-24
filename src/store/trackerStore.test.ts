@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { canAddFocus, isFocus } from '../domain/todos';
+import { initialSyncState } from '../sync/types';
 import { POMODORO_PLANS } from '../domain/pomodoro';
 import { resetTrackerStore, useTrackerStore } from './trackerStore';
 
@@ -307,5 +309,64 @@ describe('mind map branches', () => {
     store().deleteMindMap(mapId);
     store().restoreMindNodes(removed);
     expect(store().mindNodes).toEqual([]);
+  });
+});
+
+describe('do first and when and where', () => {
+  beforeEach(() => resetTrackerStore());
+
+  it('makes room for three open to-dos a day, and a done one frees its place', () => {
+    const today = '2026-12-24';
+    const place = { domainId: null, skillId: null, day: today };
+    for (const title of ['a', 'b', 'c', 'd']) store().addTodo(title, place);
+    const ids = store().todos.map((todo) => todo.id);
+    ids.slice(0, 2).forEach((id) => store().setTodoFocus(id, today));
+    expect(canAddFocus(store().todos, today)).toBe(true);
+    store().setTodoFocus(ids[2]!, today);
+    expect(canAddFocus(store().todos, today)).toBe(false);
+    store().toggleTodo(ids[0]!);
+    expect(canAddFocus(store().todos, today)).toBe(true);
+    // Yesterday's picks do not carry over.
+    expect(store().todos.some((todo) => isFocus(todo, '2026-12-25'))).toBe(false);
+  });
+
+  it('keeps when and where through an edit of the tracker, and queues it for sync', () => {
+    store().adoptAccount('user-1');
+    const input = {
+      name: 'Python',
+      icon: '🐍',
+      color: 'moss' as const,
+      targetHours: 100,
+      dailyGoalMinutes: 60,
+      domainId: null,
+      keepStreak: true,
+      routineDays: [],
+    };
+    const id = store().addSkill('skill', input);
+    store().setCue(id, '  After breakfast,\n at my desk ');
+    expect(store().skills[0]?.cue).toBe('After breakfast, at my desk');
+    store().updateSkill(id, { ...input, name: 'Python 3' });
+    expect(store().skills[0]?.cue).toBe('After breakfast, at my desk');
+    expect(store().sync.pendingSkills[id]?.op).toBe('upsert');
+  });
+
+  it('upgrading pulls rows changed since the release again, but no more', async () => {
+    const upgrade = async (cursor: string) => {
+      localStorage.setItem(
+        'tenk',
+        JSON.stringify({
+          version: 18,
+          state: { sync: { ...initialSyncState, ownerId: 'u', cursor, todoCursor: cursor } },
+        }),
+      );
+      await useTrackerStore.persist.rehydrate();
+      return store().sync;
+    };
+    const later = await upgrade('2026-12-26T08:00:00+00:00');
+    expect(later.cursor).toBe('2026-12-24T00:00:00.000Z');
+    expect(later.todoCursor).toBe('2026-12-24T00:00:00.000Z');
+    expect(store().weeklyReviews).toEqual([]);
+    const earlier = await upgrade('2026-12-01T08:00:00+00:00');
+    expect(earlier.cursor).toBe('2026-12-01T08:00:00+00:00');
   });
 });

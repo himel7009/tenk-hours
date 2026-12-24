@@ -18,6 +18,7 @@ import { useSkillProgress, useSkillSessions } from '../progress/useProgress';
 import { LogTimeForm } from '../sessions/LogTimeForm';
 import { SessionList } from '../sessions/SessionList';
 import { TimerPanel } from '../timer/TimerPanel';
+import { CueLine } from './CueLine';
 import { SkillFormDialog } from './SkillFormDialog';
 import styles from './SkillPage.module.css';
 
@@ -91,6 +92,7 @@ function SkillDetail({ skill }: { skill: Skill }) {
           Planned {plannedPhrase(routine.days)}
           {streakOn ? '.' : '. No streak kept.'}
         </p>
+        <CueLine skill={skill} />
         <p className={`tabular ${styles.total}`}>
           {isProject ? (
             <>

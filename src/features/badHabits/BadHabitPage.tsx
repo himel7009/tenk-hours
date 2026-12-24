@@ -37,7 +37,7 @@ export function BadHabitPage() {
       <div>
         <h1>This page no longer exists</h1>
         <p className={styles.note}>
-          <Link to="/">Go back home</Link>
+          <Link to="/skills?tab=bad">Go to your bad habits</Link>
         </p>
       </div>
     );
@@ -55,8 +55,8 @@ function BadHabitDetail({ habit }: { habit: BadHabit }) {
   return (
     <div data-color={habit.color}>
       <header className={styles.header}>
-        <Link to="/" className={styles.back}>
-          Home
+        <Link to="/skills?tab=bad" className={styles.back}>
+          Bad habits
         </Link>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>

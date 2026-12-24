@@ -1,0 +1,40 @@
+.heading {
+  margin-bottom: var(--space-5);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.activity {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--panel-border, var(--line));
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--glass-filter, none);
+  backdrop-filter: var(--glass-filter, none);
+  box-shadow: var(--glass-edge, none);
+}
+
+.activityTitle {
+  margin-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@media (max-width: 52rem) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

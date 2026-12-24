@@ -4,8 +4,8 @@ import styles from './TrackerTabs.module.css';
 export interface TabDefinition<Id extends string> {
   id: Id;
   label: string;
-  /** Null hides the count behind a lock icon. */
-  count: number | null;
+  /** Null hides the count behind a lock icon; leave it out for no count. */
+  count?: number | null;
   /** Marks the tab as needing attention; read out after the label. */
   alert?: string;
 }
@@ -14,6 +14,8 @@ interface TrackerTabsProps<Id extends string> {
   tabs: TabDefinition<Id>[];
   selected: Id;
   onSelect: (id: Id) => void;
+  /** What the tabs are, for screen readers. */
+  label: string;
   /** The selected tab's content. */
   children: ReactNode;
 }
@@ -23,6 +25,7 @@ export function TrackerTabs<Id extends string>({
   tabs,
   selected,
   onSelect,
+  label,
   children,
 }: TrackerTabsProps<Id>) {
   const refs = useRef(new Map<Id, HTMLButtonElement>());
@@ -45,7 +48,7 @@ export function TrackerTabs<Id extends string>({
 
   return (
     <div className={styles.tabs}>
-      <div role="tablist" aria-label="Your trackers" className={styles.list}>
+      <div role="tablist" aria-label={label} className={styles.list}>
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
@@ -63,7 +66,7 @@ export function TrackerTabs<Id extends string>({
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
             {tab.label}
-            {tab.count === null ? (
+            {tab.count === undefined ? null : tab.count === null ? (
               <span className={styles.count}>
                 <svg viewBox="0 0 24 24" className={styles.lockIcon} aria-hidden="true">
                   <rect x="5" y="10.5" width="14" height="10" rx="2.5" />

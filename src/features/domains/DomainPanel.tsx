@@ -151,7 +151,7 @@ export function DomainPanel({
         </div>
         <div className={styles.actions}>
           <Button size="sm" variant="quiet" onClick={onEdit}>
-            Edit domain
+            Edit group
           </Button>
           <Button size="sm" onClick={onAddSkill}>
             Add skill or project
@@ -215,8 +215,8 @@ export function DomainPanel({
 
       {skills.length === 0 ? (
         <p className={styles.empty}>
-          Nothing in this domain yet. Add a skill or project, or move an existing one here by
-          editing it.
+          Nothing in this group. Add a skill or project, pick this group when editing an existing
+          one, or delete the group from Edit group.
         </p>
       ) : (
         open && (

@@ -141,9 +141,23 @@ migration plan.
   per-browser choice of plan is `usePomodoroPlan`. Stopwatches never get
   rounds.
 
-## Domains
+## Groups (domains in the code)
 
-A `Domain` (table `domains`) groups skills, for example AI holding machine
+What the app calls a group is a `Domain` in the code and the database (table
+`domains`). It was "domain" on screen too until 2026-12-24, when the user
+found the separate step of adding one unnecessary. UI copy says "group";
+the type, table and storage keep the old name so nothing had to be migrated.
+
+- Groups are optional and are made only from the skill form's Group field
+  (`SkillFormDialog`): No group, an existing one, or New group with a name.
+  `joinDomain` reuses a group of the same name (ignoring case) and otherwise
+  makes one with a look of its own. Do not add a separate "Add group" step.
+- The Groups tab (`/skills?tab=groups`, `?tab=domains` still works) shows only
+  once a group exists. `DomainFormDialog` only edits or deletes one.
+- One group per skill, not several labels: with several, the same hour would
+  count in more than one total.
+
+A `Domain` groups skills, for example AI holding machine
 learning and deep learning. A skill has at most one domain (`Skill.domainId`,
 nullable); habits never have one.
 
@@ -201,7 +215,7 @@ back has its own page, and nothing is reachable only by scrolling past charts.
   welcome: three choices, each saying what it is for.
 - Skills & habits: one tab per kind (`TrackerTabs`), the open one kept in
   `tenk.trackersTab` and in the address (`/skills?tab=bad`). The Skills tab lists
-  every skill, tagged with its domain (until 2026-12-24 only those outside one,
+  every skill, tagged with its group (until 2026-12-24 only those outside one,
   which read as missing skills). Leaving the bad habits tab or page locks them.
 - Progress: Overview (7-day chart, hours calendar, year activity map) and the
   week and month report (`ReportView`).

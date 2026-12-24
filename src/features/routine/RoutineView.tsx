@@ -27,7 +27,7 @@ function Groups({ groups }: { groups: RoutineViewGroup[] }) {
             </p>
           ) : (
             // Labelled only beside domains, so it is not read as part of the last one.
-            groups.length > 1 && <p className={styles.viewOwn}>Not in a domain</p>
+            groups.length > 1 && <p className={styles.viewOwn}>Not in a group</p>
           )}
           <ul className={styles.viewItems}>
             {group.items.map((item) => (

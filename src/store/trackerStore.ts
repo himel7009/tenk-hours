@@ -17,6 +17,7 @@ import {
   planLookFixes,
   suggestEmoji,
   type AppearanceKind,
+  type Look,
 } from '../domain/appearance';
 import {
   cleanNote,
@@ -54,7 +55,7 @@ import {
   type CheckIn,
   type CheckInStatus,
 } from '../domain/badHabits';
-import type { Domain, DomainId } from '../domain/domains';
+import { cleanDomainName, findDomainByName, type Domain, type DomainId } from '../domain/domains';
 import type { LibraryItem, LibraryItemId } from '../domain/library';
 import { DEFAULT_DAILY_GOAL_MINUTES, DEFAULT_ICONS, type TrackerKind } from '../domain/types';
 import type {
@@ -176,6 +177,12 @@ interface TrackerActions {
   discardTimer: () => void;
 
   addDomain: (input: DomainInput) => DomainId;
+  /**
+   * The group with this name, made with a look of its own if there is none
+   * yet. `beside` is the look of the skill being saved with it, so the two do
+   * not match. Null when the name is empty.
+   */
+  joinDomain: (name: string, beside?: Look) => DomainId | null;
   updateDomain: (id: DomainId, input: DomainInput) => void;
   /** Sets the weekdays a domain, or a tracker outside a domain, is planned for. */
   setRoutine: (target: { domainId: DomainId } | { skillId: SkillId }, days: Weekday[]) => void;
@@ -558,6 +565,22 @@ export const useTrackerStore = create<TrackerStore>()(
           sync: markPending(state.sync, 'pendingDomains', [domain.id], 'upsert'),
         }));
         return domain.id;
+      },
+
+      joinDomain: (name, beside) => {
+        const state = get();
+        const cleaned = cleanDomainName(name);
+        if (cleaned === '') return null;
+        const existing = findDomainByName(state.domains, cleaned);
+        if (existing) return existing.id;
+        const used = selectLookInUse(state);
+        const icons = beside ? [...used.icons, beside.icon] : used.icons;
+        const colors = beside ? [...used.colors, beside.color] : used.colors;
+        return state.addDomain({
+          name: cleaned,
+          icon: suggestEmoji(cleaned, icons, 'domain'),
+          color: pickColor(colors),
+        });
       },
 
       updateDomain: (id, input) =>

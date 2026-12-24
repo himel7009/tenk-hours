@@ -213,8 +213,8 @@ function RepeatedLooks() {
     <div className={styles.looks}>
       <h3>Colours and icons</h3>
       <p>
-        New skills, habits, projects, domains, bad habits and money sections get a colour and an
-        icon nothing else uses.{' '}
+        New skills, habits, projects, groups, bad habits and money sections get a colour and an icon
+        nothing else uses.{' '}
         {repeats === 0
           ? 'Everything already looks different.'
           : `${repeats} ${repeats === 1 ? 'item shares' : 'items share'} an icon or colour with an older one.`}

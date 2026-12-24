@@ -286,7 +286,7 @@ function Breakdown({ report, noun }: { report: Report; noun: string }) {
 
       {report.domains.length > 0 && (
         <>
-          <h3 className={styles.subTitle}>By domain</h3>
+          <h3 className={styles.subTitle}>By group</h3>
           <ul className={styles.rows}>
             {report.domains.map(({ domain, minutes, previousMinutes }) => (
               <li key={domain.id} className={styles.row} data-color={domain.color}>

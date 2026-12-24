@@ -20,20 +20,18 @@ import styles from './TrackersPage.module.css';
 
 type DialogState =
   | { type: 'tracker'; kind: TrackerKind; domainId: DomainId | null }
-  | { type: 'domain'; domain?: Domain }
+  | { type: 'domain'; domain: Domain }
   | { type: 'bad' }
   | { type: 'pin' }
   | null;
 
-type TabId = 'skills' | 'habits' | 'projects' | 'domains' | 'bad';
+type TabId = 'skills' | 'habits' | 'projects' | 'groups' | 'bad';
 
-const TAB_COPY: Record<TabId, { label: string; note: string; empty: string; add: string }> = {
-  domains: {
-    label: 'Domains',
-    note: 'A domain is a folder for related skills and projects, with all their hours added up.',
-    empty:
-      'No domains yet. Add one, such as AI, to group skills like machine learning and deep learning.',
-    add: 'Add domain',
+const TAB_COPY: Record<TabId, { label: string; note: string; empty?: string; add?: string }> = {
+  // Shown only once there is a group; groups are made from the skill form.
+  groups: {
+    label: 'Groups',
+    note: 'Related skills and projects with their hours added up. To start another group, choose New group when you add or edit a skill.',
   },
   skills: {
     label: 'Skills',
@@ -61,13 +59,17 @@ const TAB_COPY: Record<TabId, { label: string; note: string; empty: string; add:
   },
 };
 
-const TAB_KIND: Record<Exclude<TabId, 'domains' | 'bad'>, TrackerKind> = {
+const TAB_KIND: Record<Exclude<TabId, 'groups' | 'bad'>, TrackerKind> = {
   skills: 'skill',
   projects: 'project',
   habits: 'habit',
 };
 
-const isTab = (value: string | null): value is TabId => value !== null && value in TAB_COPY;
+/** The tab with this name. Groups were called domains until 2026-12-24. */
+function tabNamed(value: string | null): TabId | null {
+  if (value === 'domains') return 'groups';
+  return value !== null && Object.hasOwn(TAB_COPY, value) ? (value as TabId) : null;
+}
 
 /** Everything being tracked, one kind per tab. `?tab=bad` opens a given tab. */
 export function TrackersPage() {
@@ -81,8 +83,8 @@ export function TrackersPage() {
   const [dialog, setDialog] = useState<DialogState>(null);
   const [params, setParams] = useSearchParams();
   const [savedTab, setSavedTab] = usePersistentState<TabId>('tenk.trackersTab', 'skills');
-  const asked = params.get('tab');
-  const tab = isTab(asked) ? asked : isTab(savedTab) ? savedTab : 'skills';
+  const wanted = tabNamed(params.get('tab')) ?? tabNamed(savedTab) ?? 'skills';
+  const tab = wanted === 'groups' && domains.length === 0 ? 'skills' : wanted;
   const setTab = (next: TabId) => {
     setSavedTab(next);
     // In the address too, so Back returns to the tab that was open.
@@ -108,8 +110,8 @@ export function TrackersPage() {
   const addTracker = (kind: TrackerKind, domainId: DomainId | null = null) =>
     setDialog({ type: 'tracker', kind, domainId });
 
-  const lists: Record<Exclude<TabId, 'domains' | 'bad'>, Skill[]> = {
-    // Every one, so none has to be looked for inside a domain; cards name it.
+  const lists: Record<Exclude<TabId, 'groups' | 'bad'>, Skill[]> = {
+    // Every one, so none has to be looked for inside a group; cards name it.
     skills: skills.filter((skill) => skill.kind === 'skill'),
     projects: skills.filter((skill) => skill.kind === 'project'),
     habits: skills.filter((skill) => skill.kind === 'habit'),
@@ -124,7 +126,9 @@ export function TrackersPage() {
           { id: 'skills', label: 'Skills', count: lists.skills.length },
           { id: 'habits', label: 'Habits', count: lists.habits.length },
           { id: 'projects', label: 'Projects', count: lists.projects.length },
-          { id: 'domains', label: 'Domains', count: domains.length },
+          ...(domains.length > 0
+            ? [{ id: 'groups' as const, label: 'Groups', count: domains.length }]
+            : []),
           {
             id: 'bad',
             label: 'Bad habits',
@@ -145,15 +149,11 @@ export function TrackersPage() {
               {hasLock ? 'Lock now' : 'Lock with a PIN'}
             </Button>
           )}
-          {!(tab === 'bad' && locked) && (
+          {tab !== 'groups' && !(tab === 'bad' && locked) && (
             <Button
               variant="primary"
               onClick={() =>
-                tab === 'domains'
-                  ? setDialog({ type: 'domain' })
-                  : tab === 'bad'
-                    ? setDialog({ type: 'bad' })
-                    : addTracker(TAB_KIND[tab])
+                tab === 'bad' ? setDialog({ type: 'bad' }) : addTracker(TAB_KIND[tab])
               }
             >
               {copy.add}
@@ -173,21 +173,17 @@ export function TrackersPage() {
               ))}
             </ul>
           )
-        ) : tab === 'domains' ? (
-          domains.length === 0 ? (
-            <p className={styles.empty}>{copy.empty}</p>
-          ) : (
-            <ul>
-              {domains.map((domain) => (
-                <DomainPanel
-                  key={domain.id}
-                  domain={domain}
-                  onEdit={() => setDialog({ type: 'domain', domain })}
-                  onAddSkill={() => addTracker('skill', domain.id)}
-                />
-              ))}
-            </ul>
-          )
+        ) : tab === 'groups' ? (
+          <ul>
+            {domains.map((domain) => (
+              <DomainPanel
+                key={domain.id}
+                domain={domain}
+                onEdit={() => setDialog({ type: 'domain', domain })}
+                onAddSkill={() => addTracker('skill', domain.id)}
+              />
+            ))}
+          </ul>
         ) : lists[tab].length === 0 ? (
           <p className={styles.empty}>{copy.empty}</p>
         ) : (

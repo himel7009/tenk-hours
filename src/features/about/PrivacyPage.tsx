@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import styles from './about.module.css';
 
 /** When this notice last changed. Update it with every change to the wording. */
-const UPDATED = '21 December 2026';
+const UPDATED = '24 December 2026';
 
 const REPO = 'https://github.com/himel7009/tenk-hours';
 
@@ -42,13 +42,14 @@ export function PrivacyPage() {
         <ul className={styles.list}>
           <li>
             Your skills, habits, projects and groups, with their names, icons, colours, goals and
-            routines.
+            routines, and when and where you plan to do them.
           </li>
           <li>Time sessions, with the note you give each one.</li>
           <li>
             To-dos, countdowns, mind maps, books and courses in your library, with any links and
             notes.
           </li>
+          <li>Weekly reviews you write.</li>
           <li>Bad habits and their daily check-ins.</li>
           <li>Money sections, expenses, budgets and debts you write down.</li>
           <li>Your settings, such as theme and style.</li>

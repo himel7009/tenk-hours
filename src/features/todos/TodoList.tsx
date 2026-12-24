@@ -3,8 +3,11 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { LinkIcon } from '../../components/LinkIcon';
 import {
+  canAddFocus,
+  FOCUS_MAX,
   GENERAL,
   groupTodoTargets,
+  isFocus,
   unplannedToday,
   overdueBlocks,
   cleanTodoUrl,
@@ -19,6 +22,7 @@ import {
 import { daysBetween, type DayKey } from '../../domain/dates';
 import { countByPlace, filterTodos, groupByDeadline, type TodoView } from '../../domain/todoFind';
 import { usePersistentState } from '../../components/usePersistentState';
+import { useToastStore } from '../../store/toastStore';
 import { useTrackerStore } from '../../store/trackerStore';
 import { useToday } from '../progress/useNow';
 import { useTodoBoard, useTodoTargets } from '../progress/useTodos';
@@ -229,6 +233,7 @@ export function TodoList() {
       ) : (
         <TodayView
           board={board}
+          today={today}
           query={query}
           onQuery={setQuery}
           placeKey={placeKey}
@@ -303,6 +308,7 @@ interface Section {
  */
 function TodayView({
   board,
+  today,
   query,
   onQuery,
   placeKey,
@@ -314,6 +320,7 @@ function TodayView({
   onEdit,
 }: {
   board: TodoBoard;
+  today: DayKey;
   query: string;
   onQuery: (query: string) => void;
   placeKey: string | null;
@@ -336,9 +343,13 @@ function TodayView({
   // Long lists get the finding tools; a short one is easy to read as it is.
   const tools = total + board.upcoming.length > 4;
 
+  // The few picked to do first lead the list, and are not repeated below.
+  const first = board.todayItems.filter((item) => shown.has(item) && isFocus(item.todo, today));
+  const rest = new Set([...shown].filter((item) => !first.includes(item)));
+
   const sections: Section[] =
     view === 'deadline'
-      ? groupByDeadline(board.todayItems.filter((item) => shown.has(item))).map((section) => ({
+      ? groupByDeadline(board.todayItems.filter((item) => rest.has(item))).map((section) => ({
           key: `due:${section.bucket}`,
           head: (
             <span className={styles.sectionName} data-bucket={section.bucket}>
@@ -353,9 +364,17 @@ function TodayView({
             key: target.key,
             head: <PlaceTag target={target} />,
             color: target.color ?? undefined,
-            items: items.filter((item) => shown.has(item)),
+            items: items.filter((item) => rest.has(item)),
           }))
           .filter((section) => section.items.length > 0);
+  if (first.length > 0) {
+    sections.unshift({
+      key: 'first',
+      head: <span className={`${styles.sectionName} ${styles.firstName}`}>Do first</span>,
+      items: first,
+      placeTags: true,
+    });
+  }
   if (later.length > 0) {
     sections.push({
       key: 'later',
@@ -477,6 +496,12 @@ function TodayView({
         </div>
       )}
 
+      {tools && !finding && !board.todayItems.some((item) => isFocus(item.todo, today)) && (
+        <p className={styles.firstHint}>
+          A lot for one day? Press the star on up to {FOCUS_MAX} to do first.
+        </p>
+      )}
+
       {sections.length > 0 && (
         // A long day scrolls inside the card rather than pushing the page down.
         <div
@@ -578,6 +603,16 @@ function TodoItem({
   const { todo, target, due, addedDay, age, workingDaysLeft } = item;
   const deadline = describeDeadline(item);
   const today = useToday();
+  const setTodoFocus = useTrackerStore((state) => state.setTodoFocus);
+  const roomFirst = useTrackerStore((state) => canAddFocus(state.todos, today));
+  const toast = useToastStore((state) => state.show);
+  const first = isFocus(todo, today);
+  const toggleFirst = () => {
+    if (first) setTodoFocus(todo.id, null);
+    else if (roomFirst) setTodoFocus(todo.id, today);
+    else
+      toast(`You already have ${FOCUS_MAX} to do first. Finish one, or press its star to swap it.`);
+  };
   const place = `${target.icon} ${target.name}${
     targetKindName(target) ? ` (${targetKindName(target).toLowerCase()})` : ''
   }`;
@@ -642,6 +677,21 @@ function TodoItem({
         >
           <LinkIcon /> {linkSite(todo.url)}
         </a>
+      )}
+      {/* One waiting for a later day cannot be first today. */}
+      {!todo.done && !showWhen && (
+        <button
+          type="button"
+          className={styles.star}
+          aria-pressed={first}
+          onClick={toggleFirst}
+          aria-label={`Do first: ${todo.title}`}
+          title={first ? 'No longer first' : 'Do first today'}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" />
+          </svg>
+        </button>
       )}
       <button
         type="button"

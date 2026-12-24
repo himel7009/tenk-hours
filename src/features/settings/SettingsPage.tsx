@@ -53,6 +53,7 @@ export function SettingsPage() {
       countdowns,
       mindMaps,
       mindNodes,
+      weeklyReviews,
     } = useTrackerStore.getState();
     const backup = createBackup({
       skills,
@@ -69,6 +70,7 @@ export function SettingsPage() {
       countdowns,
       mindMaps,
       mindNodes,
+      weeklyReviews,
     });
     const blob = new Blob([JSON.stringify(backup, null, 2)], {
       type: 'application/json',

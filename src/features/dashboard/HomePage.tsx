@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import type { TrackerKind } from '../../domain/types';
+import { weekOf } from '../../domain/weeklyReview';
 import { useTrackerStore } from '../../store/trackerStore';
 import { useBadHabitsLocked } from '../badHabits/lockSession';
 import { useUnansweredBadHabits } from '../badHabits/useBadHabitProgress';
 import { CountdownCard } from '../countdowns/CountdownCard';
 import { useDashboard } from '../progress/useDashboard';
 import { useToday } from '../progress/useNow';
+import { useWeekFocus, useWeekToReview } from '../progress/useWeeklyReview';
 import { RoutineCard } from '../routine/RoutineCard';
 import { SkillFormDialog } from '../skills/SkillFormDialog';
 import { TodoList } from '../todos/TodoList';
@@ -26,18 +28,26 @@ export function HomePage() {
   const unanswered = useUnansweredBadHabits();
   const locked = useBadHabitsLocked();
   const dashboard = useDashboard();
+  const weekFocus = useWeekFocus();
+  const reviewWeek = useWeekToReview();
 
   if (isEmpty) return <Welcome />;
 
   return (
     <div className={styles.workspace}>
       <div className={styles.main}>
-        <TodayCard dashboard={dashboard} today={today} />
+        <TodayCard dashboard={dashboard} today={today} weekFocus={weekFocus} />
         <FirstSteps />
         {!locked && unanswered > 0 && (
           <p className={styles.todayNudge}>
             {unanswered === 1 ? '1 bad habit' : `${unanswered} bad habits`} to answer today.{' '}
             <Link to="/skills?tab=bad">Answer now</Link>
+          </p>
+        )}
+        {reviewWeek && (
+          <p className={styles.reviewNudge}>
+            {reviewWeek === weekOf(today) ? 'The week is nearly over.' : 'Last week is done.'}{' '}
+            <Link to={`/report?view=report&week=${reviewWeek}`}>Take two minutes to look back</Link>
           </p>
         )}
         <TodoList />

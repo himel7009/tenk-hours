@@ -1,3 +1,9 @@
+import {
+  cleanWeeklyReview,
+  weekOf,
+  weeklyReviewId,
+  type WeeklyReview,
+} from '../domain/weeklyReview';
 import { cleanCountdownTitle, type Countdown } from '../domain/countdowns';
 import {
   cleanMindNote,
@@ -25,13 +31,14 @@ import {
   DEFAULT_DAILY_GOAL_MINUTES,
   DEFAULT_ICONS,
   SKILL_COLORS,
+  cleanCue,
   isSkillColor,
   type Session,
   type Skill,
   type TrackerKind,
 } from '../domain/types';
 
-export const BACKUP_VERSION = 6;
+export const BACKUP_VERSION = 7;
 
 export interface Backup {
   app: 'tenk';
@@ -51,6 +58,7 @@ export interface Backup {
   countdowns: Countdown[];
   mindMaps: MindMap[];
   mindNodes: MindNode[];
+  weeklyReviews: WeeklyReview[];
 }
 
 export type BackupData = Pick<
@@ -69,6 +77,7 @@ export type BackupData = Pick<
   | 'countdowns'
   | 'mindMaps'
   | 'mindNodes'
+  | 'weeklyReviews'
 >;
 
 export class BackupError extends Error {}
@@ -143,7 +152,12 @@ export function parseBackup(json: string): BackupData {
     mindMaps,
     Array.isArray(raw.mindNodes) ? raw.mindNodes.map(parseMindNode) : [],
   );
+  // Backups from before weekly reviews existed have none.
+  const weeklyReviews = Array.isArray(raw.weeklyReviews)
+    ? raw.weeklyReviews.map(parseWeeklyReview)
+    : [];
   return {
+    weeklyReviews,
     countdowns,
     mindMaps,
     mindNodes,
@@ -189,6 +203,7 @@ function parseSkill(value: unknown): Skill {
     routineDays: normalizeRoutine(value.routineDays),
     addedDays: normalizeDayList(value.addedDays),
     skippedDays: normalizeDayList(value.skippedDays),
+    cue: typeof value.cue === 'string' ? cleanCue(value.cue) : '',
     createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
   };
 }
@@ -297,6 +312,24 @@ const isUuid = (value: unknown): value is string =>
 const isPositive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
 
+function parseWeeklyReview(value: unknown): WeeklyReview {
+  if (!isRecord(value) || !isDayKey(value.week)) {
+    throw new BackupError('This backup contains a weekly review that cannot be read.');
+  }
+  const text = (field: unknown) => (typeof field === 'string' ? field : '');
+  const week = weekOf(value.week);
+  return {
+    id: weeklyReviewId(week),
+    week,
+    ...cleanWeeklyReview({
+      wentWell: text(value.wentWell),
+      gotInTheWay: text(value.gotInTheWay),
+      nextFocus: text(value.nextFocus),
+    }),
+    createdAt: typeof value.createdAt === 'number' ? value.createdAt : Date.now(),
+  };
+}
+
 function parseCountdown(value: unknown): Countdown {
   const title =
     isRecord(value) && typeof value.title === 'string' ? cleanCountdownTitle(value.title) : '';
@@ -382,6 +415,7 @@ function parseTodo(value: unknown): Todo {
       typeof value.url === 'string' && isWebUrl(value.url) && value.url.length <= TODO_URL_MAX
         ? value.url
         : '',
+    focusDay: isDayKey(value.focusDay) ? value.focusDay : null,
   };
 }
 

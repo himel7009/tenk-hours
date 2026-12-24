@@ -38,11 +38,11 @@ const USE_CASES: UseCase[] = [
     where: 'Skills & habits, Projects tab',
   },
   {
-    title: 'Group related skills into a domain',
-    what: 'A domain collects skills and projects and adds up their hours. Its streak holds as long as one of its skills keeps up.',
+    title: 'Group related skills together',
+    what: 'Give related skills and projects the same group and their hours are added up. A group keeps its streak as long as one of its skills keeps up.',
     example:
-      'The domain "AI" holds Machine learning, Deep learning and the project "Image classifier", with 140 hours across all three.',
-    where: 'Skills & habits, Domains tab',
+      'The group "AI" holds Machine learning, Deep learning and the project "Image classifier", with 140 hours across all three.',
+    where: 'The Group choice when you add or edit a skill',
   },
   {
     title: 'Plan a weekly routine',

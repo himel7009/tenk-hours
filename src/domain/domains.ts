@@ -36,6 +36,21 @@ export interface Domain {
 
 export const DEFAULT_DOMAIN_ICON = '🧭';
 
+/** Longest name a group can have, as in the form and the column check. */
+export const DOMAIN_NAME_MAX = 40;
+
+/** A group's name as it is stored: trimmed, single spaces, at most 40 characters. */
+export function cleanDomainName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim().slice(0, DOMAIN_NAME_MAX).trim();
+}
+
+/** The group with this name, ignoring case and spacing, so typing "ai" finds "AI". */
+export function findDomainByName(domains: readonly Domain[], name: string): Domain | undefined {
+  const wanted = cleanDomainName(name).toLowerCase();
+  if (wanted === '') return undefined;
+  return domains.find((domain) => cleanDomainName(domain.name).toLowerCase() === wanted);
+}
+
 export interface DomainShare {
   skill: Skill;
   minutes: number;

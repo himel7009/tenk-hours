@@ -107,8 +107,7 @@ function Welcome() {
         ))}
       </div>
       <p className={styles.welcomeMore}>
-        You can also <Link to="/skills?tab=bad">quit a bad habit</Link>,{' '}
-        <Link to="/skills?tab=domains">group skills into a domain</Link>, or{' '}
+        You can also <Link to="/skills?tab=bad">quit a bad habit</Link> or{' '}
         <Link to="/guide">see everything Tenk can do</Link>.
       </p>
       {adding && <SkillFormDialog kind={adding} onClose={() => setAdding(null)} />}

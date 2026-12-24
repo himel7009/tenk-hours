@@ -641,7 +641,7 @@ function TodoItem({
           className={styles.text}
           onClick={onEdit}
           aria-label={`Edit ${todo.title}`}
-          title="Edit, move or change its domain"
+          title="Edit it or move it to another skill"
         >
           <span>{todo.title}</span>
           {deadline && (

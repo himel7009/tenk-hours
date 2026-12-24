@@ -398,7 +398,7 @@ const GROUPS: { kind: TodoTarget['kind']; label: string }[] = [
   { kind: 'skill', label: 'Skills' },
   { kind: 'habit', label: 'Habits' },
   // Only a to-do made before domains left the list can still point at one.
-  { kind: 'domain', label: 'Domains' },
+  { kind: 'domain', label: 'Groups' },
 ];
 
 /**
@@ -438,13 +438,13 @@ export function isTargetOpenOn(target: TodoTarget, day: DayKey): boolean {
 
 const KIND_NAMES: Record<TodoTarget['kind'], string> = {
   general: '',
-  domain: 'Domain',
+  domain: 'Group',
   skill: 'Skill',
   habit: 'Habit',
   project: 'Project',
 };
 
-/** "Skill", "Habit", "Project" or "Domain"; empty for General. */
+/** "Skill", "Habit", "Project" or "Group"; empty for General. */
 export function targetKindName(target: TodoTarget): string {
   return KIND_NAMES[target.kind];
 }

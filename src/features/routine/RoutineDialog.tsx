@@ -128,7 +128,7 @@ export function RoutineDialog({ onClose }: { onClose: () => void }) {
         </p>
       ) : (
         <p className={styles.lede}>
-          Pick the days for each skill, habit and project. A domain&rsquo;s row sets a day for all
+          Pick the days for each skill, habit and project. A group&rsquo;s row sets a day for all
           its skills at once. A day off never breaks a streak, and time put in on a day off still
           counts.
         </p>
@@ -190,7 +190,7 @@ export function RoutineDialog({ onClose }: { onClose: () => void }) {
                 ) : (
                   <tr className={styles.groupRow}>
                     <th scope="rowgroup" colSpan={8}>
-                      <span className={styles.rowName}>Not in a domain</span>
+                      <span className={styles.rowName}>Not in a group</span>
                     </th>
                   </tr>
                 )}

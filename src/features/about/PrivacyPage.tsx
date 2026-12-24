@@ -41,7 +41,7 @@ export function PrivacyPage() {
         <p>Only what you type in or start yourself:</p>
         <ul className={styles.list}>
           <li>
-            Your skills, habits, projects and domains, with their names, icons, colours, goals and
+            Your skills, habits, projects and groups, with their names, icons, colours, goals and
             routines, and when and where you plan to do them.
           </li>
           <li>Time sessions, with the note you give each one.</li>

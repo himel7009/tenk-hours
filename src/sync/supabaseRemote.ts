@@ -6,6 +6,7 @@ import {
   type MoneySection,
 } from '../domain/money';
 import { cleanTodoTitle, TODO_URL_MAX, type Todo } from '../domain/todos';
+import { cleanWeeklyReview, type WeeklyReview } from '../domain/weeklyReview';
 import { cleanCountdownTitle, type Countdown } from '../domain/countdowns';
 import {
   cleanMindNote,
@@ -28,6 +29,7 @@ import {
 } from '../domain/library';
 import { normalizeDayList, normalizeRoutine } from '../domain/routine';
 import {
+  cleanCue,
   isSkillColor,
   type Session,
   type Skill,
@@ -61,6 +63,7 @@ interface SkillRow {
   routine_days: number[];
   added_days: string[] | null;
   skipped_days: string[] | null;
+  cue: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -139,6 +142,7 @@ interface TodoRow {
   day: string;
   deadline: string | null;
   url: string | null;
+  focus_day: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -150,6 +154,17 @@ interface CountdownRow {
   icon: string;
   color: SkillColor;
   day: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+interface WeeklyReviewRow {
+  id: string;
+  week: string;
+  went_well: string;
+  got_in_the_way: string;
+  next_focus: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -179,6 +194,7 @@ interface MindNodeRow {
 }
 
 type Table =
+  | 'weekly_reviews'
   | 'mind_maps'
   | 'mind_map_nodes'
   | 'countdowns'
@@ -198,16 +214,19 @@ const MIND_MAP_COLUMNS = 'id,title,icon,color,created_at,updated_at,deleted_at';
 const MIND_NODE_COLUMNS =
   'id,map_id,parent_id,title,note,done,position,created_at,updated_at,deleted_at';
 
+const WEEKLY_REVIEW_COLUMNS =
+  'id,week,went_well,got_in_the_way,next_focus,created_at,updated_at,deleted_at';
+
 const COUNTDOWN_COLUMNS = 'id,title,icon,color,day,created_at,updated_at,deleted_at';
 
 const TODO_COLUMNS =
-  'id,title,done,done_at,domain_id,skill_id,day,deadline,url,created_at,updated_at,deleted_at';
+  'id,title,done,done_at,domain_id,skill_id,day,deadline,url,focus_day,created_at,updated_at,deleted_at';
 
 const BAD_HABIT_COLUMNS = 'id,name,icon,color,created_at,updated_at,deleted_at';
 const CHECK_IN_COLUMNS = 'id,habit_id,day,status,created_at,updated_at,deleted_at';
 
 const SKILL_COLUMNS =
-  'id,kind,name,icon,color,target_hours,daily_goal_minutes,domain_id,keep_streak,routine_days,added_days,skipped_days,created_at,updated_at,deleted_at';
+  'id,kind,name,icon,color,target_hours,daily_goal_minutes,domain_id,keep_streak,routine_days,added_days,skipped_days,cue,created_at,updated_at,deleted_at';
 const DOMAIN_COLUMNS =
   'id,name,icon,color,routine_days,added_days,skipped_days,created_at,updated_at,deleted_at';
 const SESSION_COLUMNS = 'id,skill_id,day,minutes,note,source,created_at,updated_at,deleted_at';
@@ -235,6 +254,7 @@ function toSkillRow(skill: Skill) {
     routine_days: normalizeRoutine(skill.routineDays),
     added_days: normalizeDayList(skill.addedDays),
     skipped_days: normalizeDayList(skill.skippedDays),
+    cue: cleanCue(skill.cue ?? ''),
     created_at: new Date(skill.createdAt).toISOString(),
     deleted_at: null,
   };
@@ -278,6 +298,33 @@ function fromDomainRow(row: DomainRow): RemoteRow<Domain> {
       routineDays: normalizeRoutine(row.routine_days),
       addedDays: normalizeDayList(row.added_days),
       skippedDays: normalizeDayList(row.skipped_days),
+      createdAt: Date.parse(row.created_at),
+    },
+  };
+}
+
+function toWeeklyReviewRow(review: WeeklyReview) {
+  const { wentWell, gotInTheWay, nextFocus } = cleanWeeklyReview(review);
+  return {
+    id: review.id,
+    week: review.week,
+    went_well: wentWell,
+    got_in_the_way: gotInTheWay,
+    next_focus: nextFocus,
+    created_at: new Date(review.createdAt).toISOString(),
+    deleted_at: null,
+  };
+}
+
+function fromWeeklyReviewRow(row: WeeklyReviewRow): RemoteRow<WeeklyReview> {
+  return {
+    deleted: row.deleted_at !== null,
+    row: {
+      id: row.id,
+      week: row.week,
+      wentWell: row.went_well,
+      gotInTheWay: row.got_in_the_way,
+      nextFocus: row.next_focus,
       createdAt: Date.parse(row.created_at),
     },
   };
@@ -601,6 +648,7 @@ function toTodoRow(todo: Todo) {
     day: todo.day,
     deadline: todo.deadline ?? null,
     url: todo.url && isWebUrl(todo.url) && todo.url.length <= TODO_URL_MAX ? todo.url : '',
+    focus_day: todo.focusDay ?? null,
     created_at: new Date(todo.createdAt).toISOString(),
     deleted_at: null,
   };
@@ -619,6 +667,7 @@ function fromTodoRow(row: TodoRow): RemoteRow<Todo> {
       day: row.day,
       deadline: row.deadline ?? null,
       url: row.url && isWebUrl(row.url) ? row.url : '',
+      focusDay: row.focus_day ?? null,
       createdAt: Date.parse(row.created_at),
     },
   };
@@ -681,6 +730,7 @@ function fromSkillRow(row: SkillRow): RemoteRow<Skill> {
       routineDays: normalizeRoutine(row.routine_days),
       addedDays: normalizeDayList(row.added_days),
       skippedDays: normalizeDayList(row.skipped_days),
+      cue: row.cue ?? '',
       createdAt: Date.parse(row.created_at),
     },
   };
@@ -722,9 +772,9 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
   /** Cursors an overlapping pull has already completed from. */
   const settled = new Set<string>();
 
-  async function upsert(table: Table, rows: object[]) {
+  async function upsert(table: Table, rows: object[], onConflict = 'id') {
     for (const chunk of chunks(rows, UPSERT_CHUNK)) {
-      const { error } = await client.from(table).upsert(chunk, { onConflict: 'id' });
+      const { error } = await client.from(table).upsert(chunk, { onConflict });
       if (error) throw error;
     }
   }
@@ -801,6 +851,13 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       await upsert('mind_map_nodes', sortParentsFirst(batch.mindNodeUpserts).map(toMindNodeRow));
       await softDelete('mind_map_nodes', batch.mindNodeDeletes);
       await softDelete('mind_maps', batch.mindMapDeletes);
+      // A week's id is the same in every account, so the owner is in the key.
+      await upsert(
+        'weekly_reviews',
+        batch.weeklyReviewUpserts.map(toWeeklyReviewRow),
+        'user_id,id',
+      );
+      await softDelete('weekly_reviews', batch.weeklyReviewDeletes);
     },
 
     async pull({
@@ -812,7 +869,13 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       moneyCursor,
       countdownCursor,
       mindMapCursor,
+      weeklyReviewCursor,
     }: SyncCursors): Promise<RemoteChanges> {
+      const weeklyReviewRows = await fetchChanged<WeeklyReviewRow>(
+        'weekly_reviews',
+        WEEKLY_REVIEW_COLUMNS,
+        weeklyReviewCursor,
+      );
       const mindMapRows = await fetchChanged<MindMapRow>(
         'mind_maps',
         MIND_MAP_COLUMNS,
@@ -878,6 +941,7 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
         ]),
         countdownCursor: advance(countdownCursor, countdownRows),
         mindMapCursor: advance(mindMapCursor, [...mindMapRows, ...mindNodeRows]),
+        weeklyReviewCursor: advance(weeklyReviewCursor, weeklyReviewRows),
       };
       // Nothing newer turned up, so later pulls from here can skip the overlap.
       if (next.cursor !== null && next.cursor === cursor) settled.add(cursor);
@@ -898,6 +962,9 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
       if (next.mindMapCursor !== null && next.mindMapCursor === mindMapCursor) {
         settled.add(mindMapCursor);
       }
+      if (next.weeklyReviewCursor !== null && next.weeklyReviewCursor === weeklyReviewCursor) {
+        settled.add(weeklyReviewCursor);
+      }
 
       return {
         skills: skillRows.map(fromSkillRow),
@@ -914,6 +981,7 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
         countdowns: countdownRows.map(fromCountdownRow),
         mindMaps: mindMapRows.map(fromMindMapRow),
         mindNodes: mindNodeRows.map(fromMindNodeRow),
+        weeklyReviews: weeklyReviewRows.map(fromWeeklyReviewRow),
         cursors: next,
       };
     },

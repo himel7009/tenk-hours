@@ -4,6 +4,9 @@ Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
 ## 2026-12-24
 
+- **Do first.** Press the star on up to three to-dos and they lead today's list. The choice is for today only; tomorrow starts fresh.
+- **When and where.** On the page of any skill, habit or project, write when and where you will do it ("After breakfast, at my desk"). Today shows it under the name until the goal is met.
+- **Look back at the week.** The week report has a short review: what went well, what got in the way, and one focus for the week after, which stays on Today all that week. Today offers it on Sunday and Monday, then lets it go. All three sync and are in backups.
 - **Easier to find your way around.** The long home page is now three pages: **Today** (goals, to-dos and today's log, with your week and countdowns beside them), **Skills & habits** (everything you track, one tab per kind) and **Progress** (the 7-day chart, hours calendar, year map and the week and month report). Nothing was removed.
 - **Start from Today.** Each goal on the Today card has a Start button that opens the timer on the spot, and its name opens its page.
 - **A bar at the bottom on phones and tablets.** Today, Skills & habits, Progress, Money and More stay in reach while you scroll. More holds Library, Mind maps, Settings, the guide and the privacy page.

@@ -2,6 +2,7 @@ import type { Debt, DebtPayment } from '../domain/debts';
 import type { MoneyEntry, MoneySection } from '../domain/money';
 import type { Todo } from '../domain/todos';
 import type { Countdown } from '../domain/countdowns';
+import type { WeeklyReview } from '../domain/weeklyReview';
 import type { MindMap, MindNode } from '../domain/mindMaps';
 import type { BadHabit, CheckIn } from '../domain/badHabits';
 import type { Domain } from '../domain/domains';
@@ -33,6 +34,7 @@ export interface SyncableStore {
     countdowns: Countdown[];
     mindMaps: MindMap[];
     mindNodes: MindNode[];
+    weeklyReviews: WeeklyReview[];
     sync: SyncState;
     acknowledgePush(pushed: PushedRevisions): void;
     applyRemoteChanges(changes: RemoteChanges): void;
@@ -60,6 +62,7 @@ export interface PushSource {
   countdowns: Countdown[];
   mindMaps: MindMap[];
   mindNodes: MindNode[];
+  weeklyReviews: WeeklyReview[];
   sync: SyncState;
 }
 
@@ -104,6 +107,7 @@ export function planPush(source: PushSource): PlannedPush {
     countdowns: {},
     mindMaps: {},
     mindNodes: {},
+    weeklyReviews: {},
   };
   const skillIds = new Set(source.skills.map((skill) => skill.id));
   const habitIds = new Set(source.badHabits.map((habit) => habit.id));
@@ -145,6 +149,12 @@ export function planPush(source: PushSource): PlannedPush {
     mindMapIds.has(n.mapId),
   );
 
+  const weeklyReviews = collect(
+    sync.pendingWeeklyReviews,
+    source.weeklyReviews,
+    revisions.weeklyReviews,
+  );
+
   return {
     batch: {
       skillUpserts: skills.upserts,
@@ -175,6 +185,8 @@ export function planPush(source: PushSource): PlannedPush {
       mindMapDeletes: mindMaps.deletes,
       mindNodeUpserts: mindNodes.upserts,
       mindNodeDeletes: mindNodes.deletes,
+      weeklyReviewUpserts: weeklyReviews.upserts,
+      weeklyReviewDeletes: weeklyReviews.deletes,
     },
     revisions,
   };
@@ -204,6 +216,7 @@ export async function syncOnce(remote: RemoteStore, store: SyncableStore): Promi
     moneyCursor,
     countdownCursor,
     mindMapCursor,
+    weeklyReviewCursor,
   } = store.getState().sync;
   const changes = await remote.pull({
     cursor,
@@ -214,6 +227,7 @@ export async function syncOnce(remote: RemoteStore, store: SyncableStore): Promi
     moneyCursor,
     countdownCursor,
     mindMapCursor,
+    weeklyReviewCursor,
   });
   store.getState().applyRemoteChanges(changes);
 }

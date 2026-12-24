@@ -197,6 +197,13 @@ select pg_temp.expect_error(
 select pg_temp.expect_error(
   $$update public.money_sections set color = '#ABCDEF'$$, 'an uppercase hex colour');
 
+insert into public.weekly_reviews (id, week, next_focus)
+  values ('c0000000-0000-0000-0000-000000000001', '2026-12-21', 'Finish chapter 3');
+select pg_temp.expect_error(
+  $$insert into public.weekly_reviews (id, week)
+    values ('c0000000-0000-0000-0000-000000000002', '2026-12-22')$$,
+  'a reviewed week starts on a Monday');
+
 -- User B sees nothing of A's and cannot change or reference it.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect_count('select 1 from public.skills', 0, 'B cannot read A''s skills');
@@ -238,6 +245,15 @@ select pg_temp.expect_count('select 1 from public.todos', 0, 'B cannot read A''s
 select pg_temp.expect_count('select 1 from public.countdowns', 0, 'B cannot read A''s countdowns');
 select pg_temp.expect_affected(
   $$update public.countdowns set title = 'Mine now'$$, 0, 'B cannot change A''s countdowns');
+select pg_temp.expect_count('select 1 from public.weekly_reviews', 0, 'B cannot read A''s weekly reviews');
+select pg_temp.expect_affected(
+  $$update public.weekly_reviews set next_focus = 'Mine now'$$, 0, 'B cannot change A''s weekly reviews');
+-- The id comes from the week, so both accounts have one with the same id.
+insert into public.weekly_reviews (id, week, next_focus)
+  values ('c0000000-0000-0000-0000-000000000001', '2026-12-21', 'B''s own focus')
+  on conflict (user_id, id) do update set next_focus = excluded.next_focus;
+select pg_temp.expect_count(
+  $$select 1 from public.weekly_reviews where next_focus = 'B''s own focus'$$, 1, 'B has a review of the same week');
 select pg_temp.expect_count('select 1 from public.mind_maps', 0, 'B cannot read A''s mind maps');
 select pg_temp.expect_count('select 1 from public.mind_map_nodes', 0, 'B cannot read A''s mind map branches');
 select pg_temp.expect_affected(
@@ -275,6 +291,7 @@ select pg_temp.expect_error($$select 1 from public.domains$$, 'anon cannot read 
 select pg_temp.expect_error($$select 1 from public.bad_habit_checkins$$, 'anon cannot read check-ins');
 select pg_temp.expect_error($$select 1 from public.todos$$, 'anon cannot read to-dos');
 select pg_temp.expect_error($$select 1 from public.countdowns$$, 'anon cannot read countdowns');
+select pg_temp.expect_error($$select 1 from public.weekly_reviews$$, 'anon cannot read weekly reviews');
 select pg_temp.expect_error($$select 1 from public.mind_map_nodes$$, 'anon cannot read mind maps');
 select pg_temp.expect_error($$select 1 from public.money_entries$$, 'anon cannot read money entries');
 select pg_temp.expect_error($$select 1 from public.money_debts$$, 'anon cannot read debts');
@@ -296,6 +313,7 @@ select pg_temp.expect_count('select 1 from public.domains', 0, 'A''s domains are
 select pg_temp.expect_count('select 1 from public.bad_habit_checkins', 0, 'A''s check-ins are removed with the account');
 select pg_temp.expect_count('select 1 from public.todos', 0, 'A''s to-dos are removed with the account');
 select pg_temp.expect_count('select 1 from public.countdowns', 0, 'A''s countdowns are removed with the account');
+select pg_temp.expect_count('select 1 from public.weekly_reviews', 0, 'A''s weekly reviews are removed with the account');
 select pg_temp.expect_count('select 1 from public.mind_map_nodes', 0, 'A''s mind maps are removed with the account');
 select pg_temp.expect_count('select 1 from public.money_entries', 0, 'A''s money is removed with the account');
 select pg_temp.expect_count('select 1 from public.money_debts', 0, 'A''s debts are removed with the account');

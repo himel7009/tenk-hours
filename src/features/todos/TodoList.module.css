@@ -869,3 +869,52 @@ a.placeTag:focus-visible {
     transition: none;
   }
 }
+
+/* ---- Do first ---- */
+
+.star {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.star svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.star:hover,
+.star[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.star[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.star:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.firstName {
+  border-left-color: var(--ink);
+  color: var(--ink);
+}
+
+.firstHint {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}

@@ -33,7 +33,25 @@ export interface Todo {
   deadline?: DayKey | null;
   /** A video or page to open for it (http or https only). Missing or '' is none. */
   url?: string;
+  /**
+   * The day it was picked to do first. Only that day counts: tomorrow starts
+   * with a free choice and nothing has to be cleared.
+   */
+  focusDay?: DayKey | null;
 }
+
+/** How many open to-dos can be picked to do first; more would be no choice at all. */
+export const FOCUS_MAX = 3;
+
+/** Whether a to-do is among the ones to do first today. */
+export const isFocus = (todo: Pick<Todo, 'focusDay'>, today: DayKey): boolean =>
+  todo.focusDay === today;
+
+/** Whether another to-do can still be picked to do first. */
+export const canAddFocus = (
+  todos: readonly Pick<Todo, 'focusDay' | 'done'>[],
+  today: DayKey,
+): boolean => todos.filter((todo) => !todo.done && isFocus(todo, today)).length < FOCUS_MAX;
 
 export const TODO_TITLE_MAX = 200;
 export const TODO_URL_MAX = 2000;

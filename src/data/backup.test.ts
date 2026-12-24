@@ -19,6 +19,7 @@ const skill: Skill = {
   routineDays: [],
   addedDays: ['2026-11-23'],
   skippedDays: [],
+  cue: 'After breakfast',
   domainId: DOMAIN_ID,
   createdAt: 1,
 };
@@ -92,6 +93,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
     );
     expect(parseBackup(json).checkIns).toEqual([]);
@@ -114,6 +116,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
     );
     expect(parseBackup(json).skills[0]?.domainId).toBeNull();
@@ -136,6 +139,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
     );
     expect(parseBackup(json).library[0]?.url).toBe('');
@@ -164,6 +168,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
       skills: [
         skill('00000000-0000-4000-8000-0000000000a1', '#1f8a70'),
@@ -192,6 +197,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
       version: 1,
       skills: [oldSkill],
@@ -222,6 +228,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
     );
     expect(parseBackup(json)).toEqual({
@@ -239,6 +246,7 @@ describe('backup', () => {
       countdowns: [],
       mindMaps: [],
       mindNodes: [],
+      weeklyReviews: [],
     });
   });
 
@@ -259,6 +267,7 @@ describe('backup', () => {
         countdowns: [],
         mindMaps: [],
         mindNodes: [],
+        weeklyReviews: [],
       }),
     );
     expect(parseBackup(json).sessions).toEqual([]);
@@ -285,6 +294,7 @@ describe('backup', () => {
           countdowns: [],
           mindMaps: [],
           mindNodes: [],
+          weeklyReviews: [],
         }),
       }),
       'session that cannot be read',
@@ -310,6 +320,7 @@ describe('countdowns in backups', () => {
     debtPayments: [],
     mindMaps: [],
     mindNodes: [],
+    weeklyReviews: [],
   };
 
   it('round-trips a countdown and cleans what it cannot trust', () => {
@@ -337,23 +348,25 @@ describe('countdowns in backups', () => {
   });
 });
 
+const empty = {
+  skills: [],
+  sessions: [],
+  library: [],
+  domains: [],
+  badHabits: [],
+  checkIns: [],
+  todos: [],
+  moneySections: [],
+  moneyEntries: [],
+  debts: [],
+  debtPayments: [],
+  countdowns: [],
+  mindMaps: [],
+  mindNodes: [],
+  weeklyReviews: [],
+};
+
 describe('mind maps in backups', () => {
-  const empty = {
-    skills: [],
-    sessions: [],
-    library: [],
-    domains: [],
-    badHabits: [],
-    checkIns: [],
-    todos: [],
-    moneySections: [],
-    moneyEntries: [],
-    debts: [],
-    debtPayments: [],
-    countdowns: [],
-    mindMaps: [],
-    mindNodes: [],
-  };
   const map = {
     id: '1b2c4d6e-8f1a-4b3c-9d5e-7f9a1b3c5d70',
     title: 'Travel',
@@ -401,5 +414,35 @@ describe('mind maps in backups', () => {
     delete old.mindMaps;
     delete old.mindNodes;
     expect(parseBackup(JSON.stringify(old)).mindMaps).toEqual([]);
+  });
+});
+
+describe('weekly reviews, do first and when and where in backups', () => {
+  it('survive a round trip', () => {
+    const json = JSON.stringify({
+      ...createBackup(empty),
+      skills: [
+        {
+          id: '10000000-0000-4000-8000-000000000001',
+          name: 'Python',
+          targetHours: 100,
+          cue: 'At my desk',
+        },
+      ],
+      todos: [
+        { id: '10000000-0000-4000-8000-000000000002', title: 'Read', focusDay: '2026-12-24' },
+      ],
+      weeklyReviews: [{ week: '2026-12-21', wentWell: 'Early starts', nextFocus: 'Chapter 3' }],
+    });
+    const data = parseBackup(json);
+    expect(data.skills[0]?.cue).toBe('At my desk');
+    expect(data.todos[0]?.focusDay).toBe('2026-12-24');
+    expect(data.weeklyReviews[0]).toMatchObject({ week: '2026-12-21', nextFocus: 'Chapter 3' });
+  });
+
+  it('reads backups from before weekly reviews as having none', () => {
+    const old: Record<string, unknown> = { ...createBackup(empty) };
+    delete old.weeklyReviews;
+    expect(parseBackup(JSON.stringify(old)).weeklyReviews).toEqual([]);
   });
 });

@@ -26,7 +26,8 @@ import styles from './ReportPage.module.css';
 
 const TREND_LENGTH: Record<PeriodKind, number> = { day: 14, week: 8, month: 6 };
 
-export function ReportPage() {
+/** A week or month in figures; the Report tab of the Progress page. */
+export function ReportView() {
   const today = useToday();
   const [kind, setKind] = usePersistentState<PeriodKind>('tenk.reportPeriod', 'week');
   // How many periods back from the current one. Resets when switching kind.
@@ -50,7 +51,7 @@ export function ReportPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.heading}>Report</h1>
+          <h2 className={styles.heading}>Report</h2>
           <p className={styles.lede}>How your {noun} went, compared with the one before.</p>
         </div>
         <fieldset className={styles.switch}>
@@ -83,7 +84,7 @@ export function ReportPage() {
           ‹
         </button>
         <div className={styles.periodName}>
-          <h2>{periodTitle(period, offset)}</h2>
+          <h3>{periodTitle(period, offset)}</h3>
           <p className="tabular">{periodRange(period)}</p>
         </div>
         <button
@@ -272,7 +273,7 @@ function Breakdown({ report, noun }: { report: Report; noun: string }) {
       </h2>
       {report.trackers.length === 0 ? (
         <p className={styles.empty}>
-          Nothing to show for this {noun}. <Link to="/">Start a timer from the home page</Link> and
+          Nothing to show for this {noun}. <Link to="/">Start a timer from the Today page</Link> and
           it will appear here.
         </p>
       ) : (
@@ -353,7 +354,7 @@ function BadHabitsSection({ report }: { report: Report }) {
       </h2>
       {locked ? (
         <p className={styles.empty}>
-          Locked with a PIN. Unlock them on the home page to see how you did.
+          Locked with a PIN. Unlock them on the Skills & habits page to see how you did.
         </p>
       ) : (
         <ul className={styles.badRows}>

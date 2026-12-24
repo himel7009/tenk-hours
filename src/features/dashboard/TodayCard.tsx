@@ -1,7 +1,12 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Dialog } from '../../components/Dialog';
 import { fromDayKey, type DayKey } from '../../domain/dates';
 import type { Dashboard } from '../../domain/dashboard';
 import { formatDuration, formatHours } from '../../domain/format';
-import { hasDailyGoal } from '../../domain/types';
+import { hasDailyGoal, type Skill } from '../../domain/types';
+import { useTrackerStore } from '../../store/trackerStore';
+import { TimerPanel } from '../timer/TimerPanel';
 import styles from './dashboard.module.css';
 
 const MAX_LISTED = 6;
@@ -14,6 +19,9 @@ interface TodayCardProps {
 /** The headline card: time put in today and which daily goals are done. */
 export function TodayCard({ dashboard, today }: TodayCardProps) {
   const { trackers, minutesToday, totalMinutes, bestStreak } = dashboard;
+  // One timer runs at a time, so Start steps aside while one does.
+  const timerRunning = useTrackerStore((state) => state.activeTimer !== null);
+  const [starting, setStarting] = useState<Skill | null>(null);
   // Today's goals are the ones on today's routine, plus any met on a day off.
   const withGoals = trackers.filter(
     ({ skill, progress }) =>
@@ -70,7 +78,9 @@ export function TodayCard({ dashboard, today }: TodayCardProps) {
         {shown.map(({ skill, progress }) => (
           <li key={skill.id} data-color={skill.color}>
             <span aria-hidden="true">{skill.icon}</span>
-            <span className={styles.todayName}>{skill.name}</span>
+            <Link to={`/skills/${skill.id}`} className={styles.todayName}>
+              {skill.name}
+            </Link>
             {!progress.plannedToday && progress.minutesToday === 0 ? (
               <>
                 <span className={styles.todayNoGoal}>day off</span>
@@ -95,10 +105,22 @@ export function TodayCard({ dashboard, today }: TodayCardProps) {
                 <span className="tabular">{formatDuration(progress.minutesToday)}</span>
               </>
             )}
+            {!timerRunning && (
+              <button
+                type="button"
+                className={styles.start}
+                onClick={() => setStarting(skill)}
+                aria-label={`Start a timer for ${skill.name}`}
+              >
+                Start
+              </button>
+            )}
           </li>
         ))}
         {relevant.length > shown.length && (
-          <li className={styles.todayMore}>and {relevant.length - shown.length} more below</li>
+          <li className={styles.todayMore}>
+            <Link to="/skills">and {relevant.length - shown.length} more</Link>
+          </li>
         )}
         {trackers.length > relevant.length && (
           <li className={styles.todayMore}>
@@ -121,6 +143,14 @@ export function TodayCard({ dashboard, today }: TodayCardProps) {
           </dd>
         </div>
       </dl>
+
+      {starting && (
+        <Dialog title={`Start ${starting.name}`} onClose={() => setStarting(null)}>
+          <div className={styles.startPanel} data-color={starting.color}>
+            <TimerPanel skill={starting} onStarted={() => setStarting(null)} />
+          </div>
+        </Dialog>
+      )}
     </section>
   );
 }

@@ -16,11 +16,11 @@ Tenk works without an account, storing everything in your browser. Sign in with 
 
 ## 📸 Screenshots
 
-### Dashboard
+### Today
 
-An overview rail with today's time against each daily goal, day and year progress and a 7-day chart, next to your domains, skills, projects and habits in tabs.
+Today's goals, each with a Start button, then your to-dos and what you worked on, beside your week, countdowns and how much of the day and year is left.
 
-![Tenk dashboard](docs/screenshots/dashboard.png)
+![Tenk's Today page](docs/screenshots/dashboard.png)
 
 ### Skill page
 
@@ -59,14 +59,14 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 ### Tracking
 
 - **🎯 Skills and habits**: Long-term skills count towards 10,000 hours; habits are about showing up every day. Each gets its own emoji and colour automatically, never one already in use; pick from about 1,850 emoji, twelve colours or any colour of your own.
-- **🛠️ Projects**: Time the work you do on a project, with no target, just the hours you put in and a daily streak. Every project is in the Projects tab and first on Today, whichever domain it sits in. Switch any skill to a project or back.
+- **🛠️ Projects**: Time the work you do on a project, with no target, just the hours you put in and a daily streak. Every project is in the Projects tab, whichever domain it sits in. Switch any skill to a project or back.
 - **🚫 Bad habits**: Habits you want to quit, with a daily yes or no check-in, a streak of clean days and your clean rate over the last 30 days, optionally hidden behind a PIN. Each has its own page with a calendar, its weak spots (riskiest weekday, usual gap between slips, the trend) and a month-by-month report.
 - **🧭 Domains**: Group related skills and projects under a field, such as AI holding machine learning and deep learning. A domain shows the combined hours of everything in it, a daily plan made of its skills' daily goals with today's progress against it, and a streak of its own.
 - **🟩 Activity calendar**: A GitHub-style year of squares, one per day, shaded by the time you put in. For everything together, for each domain and for each skill, habit and project, with past years a click away.
 - **⏳ Countdowns**: Days to count down to, such as an exam or a thesis defence, nearest first, with the days left in big figures.
 - **🗓️ Hours calendar**: A month calendar where each day glows brighter the more hours you put in across everything (fixed two-hour steps, 10h+ glows), or shows an emoji per step, with the month's total and your best day.
 - **💸 Money**: Budgets per section (personal, meal, fund, your own), expenses written as "130 bus", money moved between sections, what is left and a fair daily amount, a report by day, week or month with spending by kind, debts you owe or are owed with deadlines and part payments, and import from a monthly expense sheet.
-- **☀️ Today and to-dos**: The home page opens on today: to-dos grouped by domain and skill (an unfinished one moves on to that domain's next working day, with a history of what got done, and a search, place filter, deadline grouping and folding groups for long days), then only the domains and trackers planned for today.
+- **☀️ Today and to-dos**: The Today page has to-dos grouped by domain and skill (an unfinished one moves on to that domain's next working day, with a history of what got done, and a search, place filter, deadline grouping and folding groups for long days), under the goals planned for today, each with a Start button.
 - **🗓 Weekly routine**: Plan which days you work on each skill, habit and project (or a whole domain at once), so you can go deep on a few things a day instead of a little of everything. Days off never break a streak. Change a single day without touching the routine: add something to today, or skip something, and the streak is kept.
 - **🔥 Optional streaks**: Keep a streak on what you do every day and switch it off where it only adds pressure. Projects can keep one too.
 - **📊 Weekly and monthly report**: Total time against the same point last week or month, daily average, days you showed up, goals reached, a day-by-day chart, a trend of recent weeks or months, and a breakdown by skill, project and domain, and where each book and course stands.
@@ -75,7 +75,7 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 
 ### Seeing progress
 
-- **📈 Dashboard**: Today's time against each daily goal, a 7-day chart split by skill, and a comparison with the week before, in an overview that stays beside your trackers.
+- **📈 Progress page**: A 7-day chart split by skill and compared with the week before, the hours calendar, the year of activity and the week and month report.
 - **📅 Day and year progress**: How much of today and of the year has passed, and how much is left.
 - **⬛ 10,000-hour grid**: One square per hour on every skill page.
 - **🏁 Milestones and projections**: Hour milestones for skills, streak milestones for habits, a 26-week activity calendar and a projected date for reaching your target.

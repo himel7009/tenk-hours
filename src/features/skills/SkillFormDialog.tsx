@@ -142,7 +142,7 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
     if (!skill) return;
     deleteSkill(skill.id);
     toast(`Deleted ${skill.name}`);
-    void navigate('/');
+    void navigate('/skills');
   };
 
   return (
@@ -238,7 +238,7 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
                 hint={
                   keepStreak
                     ? 'A day counts towards your streak once you reach this.'
-                    : "Shown as today's target on the home page."
+                    : "Shown as today's target on the Today page."
                 }
               >
                 {(id) => (

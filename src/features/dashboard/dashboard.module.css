@@ -84,7 +84,7 @@
 .todayList {
   /* Goals in as many columns as the card has room for. */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
   gap: var(--space-2) var(--space-6);
   margin-top: var(--space-5);
   font-size: var(--text-sm);
@@ -93,18 +93,48 @@
 .todayList li {
   display: grid;
   /* The name never gets narrower than its longest word; the bar gives way. */
-  grid-template-columns: 1.5rem minmax(min-content, 1fr) minmax(1.5rem, 3.5rem) auto;
+  grid-template-columns: 1.5rem minmax(min-content, 1fr) minmax(1.5rem, 3.5rem) auto auto;
   align-items: center;
   gap: var(--space-2);
 }
 
-.todayList li > :last-child {
+.todayList li > .todayName ~ * {
   white-space: nowrap;
 }
 
+/* Start sits on the hero, so it is drawn in the hero's own ink. */
+.start {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--on-ink) 35%, transparent);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.start:hover {
+  background: color-mix(in srgb, var(--on-ink) 14%, transparent);
+}
+
+.start:focus-visible,
+.todayCard a:focus-visible {
+  outline-color: var(--on-ink);
+}
+
+/* The dialog is on a plain surface again, not on the hero. */
+.startPanel {
+  --on-ink: var(--surface-solid);
+}
+
 .todayName {
+  text-decoration: none;
   /* Long names wrap between words, never letter by letter. */
   overflow-wrap: break-word;
+}
+
+.todayName:hover {
+  text-decoration: underline;
 }
 
 .todayBar {

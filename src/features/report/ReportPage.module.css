@@ -13,7 +13,7 @@
 }
 
 .heading {
-  font-size: clamp(var(--text-2xl), 7vw, var(--text-3xl));
+  font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -99,7 +99,7 @@
   min-width: 12rem;
 }
 
-.periodName h2 {
+.periodName h3 {
   font-size: var(--text-xl);
   letter-spacing: -0.02em;
 }

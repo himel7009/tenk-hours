@@ -493,9 +493,8 @@ connector. If the code goes first, sync
 fails for signed-in users until the migration is applied (their data stays
 safe on the device and syncs afterwards).
 
-The first twenty-two migrations in `supabase/migrations/` are applied to the
-live project as of 2026-12-21 (the last of them `mind_maps`).
-`20261224180000_focus_cue_review` must be applied before its code reaches `main`.
+All twenty-three migrations in `supabase/migrations/` are applied to the live
+project as of 2026-12-24 (the last, `focus_cue_review`, on that day).
 
 ## Releases
 

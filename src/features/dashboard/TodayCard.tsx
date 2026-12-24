@@ -14,10 +14,12 @@ const MAX_LISTED = 6;
 interface TodayCardProps {
   dashboard: Dashboard;
   today: DayKey;
+  /** This week's focus, from last week's review; '' for none. */
+  weekFocus: string;
 }
 
 /** The headline card: time put in today and which daily goals are done. */
-export function TodayCard({ dashboard, today }: TodayCardProps) {
+export function TodayCard({ dashboard, today, weekFocus }: TodayCardProps) {
   const { trackers, minutesToday, totalMinutes, bestStreak } = dashboard;
   // One timer runs at a time, so Start steps aside while one does.
   const timerRunning = useTrackerStore((state) => state.activeTimer !== null);
@@ -54,6 +56,11 @@ export function TodayCard({ dashboard, today }: TodayCardProps) {
       <h1 className={styles.headline}>
         {minutesToday > 0 ? `${formatDuration(minutesToday)} today` : 'Nothing logged yet today'}
       </h1>
+      {weekFocus && (
+        <p className={styles.weekFocus}>
+          <span>Focus this week</span> {weekFocus}
+        </p>
+      )}
 
       {withGoals.length > 0 && (
         <div className={styles.goals}>
@@ -78,9 +85,9 @@ export function TodayCard({ dashboard, today }: TodayCardProps) {
         {shown.map(({ skill, progress }) => (
           <li key={skill.id} data-color={skill.color}>
             <span aria-hidden="true">{skill.icon}</span>
-            <Link to={`/skills/${skill.id}`} className={styles.todayName}>
-              {skill.name}
-            </Link>
+            <span className={styles.todayName}>
+              <Link to={`/skills/${skill.id}`}>{skill.name}</Link>
+            </span>
             {!progress.plannedToday && progress.minutesToday === 0 ? (
               <>
                 <span className={styles.todayNoGoal}>day off</span>
@@ -114,6 +121,10 @@ export function TodayCard({ dashboard, today }: TodayCardProps) {
               >
                 Start
               </button>
+            )}
+            {/* When and where helps until the goal is met. */}
+            {skill.cue && progress.plannedToday && !progress.goalMetToday && (
+              <span className={styles.todayCue}>{skill.cue}</span>
             )}
           </li>
         ))}

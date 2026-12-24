@@ -2,6 +2,7 @@ import type { Debt, DebtId, DebtPayment } from '../domain/debts';
 import type { MoneyEntry, MoneyEntryId, MoneySection, MoneySectionId } from '../domain/money';
 import type { Todo, TodoId } from '../domain/todos';
 import type { Countdown, CountdownId } from '../domain/countdowns';
+import type { WeeklyReview } from '../domain/weeklyReview';
 import type { MindMap, MindMapId, MindNode, MindNodeId } from '../domain/mindMaps';
 import type { BadHabit, BadHabitId, CheckIn } from '../domain/badHabits';
 import type { Domain, DomainId } from '../domain/domains';
@@ -40,6 +41,8 @@ export interface SyncState {
   countdownCursor: string | null;
   /** The same for mind maps and their nodes, which share one. */
   mindMapCursor: string | null;
+  /** The same for weekly reviews. */
+  weeklyReviewCursor: string | null;
   /** Counter bumped on every local change while an account owns the data. */
   rev: number;
   pendingSkills: Record<SkillId, PendingChange>;
@@ -56,6 +59,7 @@ export interface SyncState {
   pendingCountdowns: Record<CountdownId, PendingChange>;
   pendingMindMaps: Record<MindMapId, PendingChange>;
   pendingMindNodes: Record<MindNodeId, PendingChange>;
+  pendingWeeklyReviews: Record<string, PendingChange>;
 }
 
 export const initialSyncState: SyncState = {
@@ -68,6 +72,7 @@ export const initialSyncState: SyncState = {
   moneyCursor: null,
   countdownCursor: null,
   mindMapCursor: null,
+  weeklyReviewCursor: null,
   rev: 0,
   pendingSkills: {},
   pendingSessions: {},
@@ -83,6 +88,7 @@ export const initialSyncState: SyncState = {
   pendingCountdowns: {},
   pendingMindMaps: {},
   pendingMindNodes: {},
+  pendingWeeklyReviews: {},
 };
 
 export interface RemoteRow<T> {
@@ -106,6 +112,7 @@ export interface RemoteChanges {
   countdowns: RemoteRow<Countdown>[];
   mindMaps: RemoteRow<MindMap>[];
   mindNodes: RemoteRow<MindNode>[];
+  weeklyReviews: RemoteRow<WeeklyReview>[];
   /** Cursors to store for the next pull. */
   cursors: SyncCursors;
 }
@@ -119,6 +126,7 @@ export interface SyncCursors {
   moneyCursor: string | null;
   countdownCursor: string | null;
   mindMapCursor: string | null;
+  weeklyReviewCursor: string | null;
 }
 
 export interface PushBatch {
@@ -150,6 +158,8 @@ export interface PushBatch {
   mindMapDeletes: MindMapId[];
   mindNodeUpserts: MindNode[];
   mindNodeDeletes: MindNodeId[];
+  weeklyReviewUpserts: WeeklyReview[];
+  weeklyReviewDeletes: string[];
 }
 
 /** The revisions a push covered, so only unchanged entries are cleared. */
@@ -168,6 +178,7 @@ export interface PushedRevisions {
   countdowns: Record<CountdownId, number>;
   mindMaps: Record<MindMapId, number>;
   mindNodes: Record<MindNodeId, number>;
+  weeklyReviews: Record<string, number>;
 }
 
 /**

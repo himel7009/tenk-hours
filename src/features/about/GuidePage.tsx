@@ -59,6 +59,19 @@ const USE_CASES: UseCase[] = [
     where: 'Today, the To-do list',
   },
   {
+    title: 'Pick what to do first',
+    what: 'On a long day, press the star on up to three to-dos. They move to the top of the list under "Do first". Tomorrow starts with a fresh choice.',
+    example:
+      'Out of nine to-dos, Nadia stars "Rewrite the results section" and "Email the lab". The other seven wait below.',
+    where: 'Today, the star beside a to-do',
+  },
+  {
+    title: 'Decide when and where',
+    what: 'Give a skill, habit or project a moment and a place, tied to something you already do. Today shows it until the goal is met.',
+    example: 'Reading: "In bed, before the lights go off". Python: "After breakfast, at my desk".',
+    where: 'The page of any skill, habit or project, under its name',
+  },
+  {
     title: 'Count down to an exam or a deadline',
     what: 'Add a day to count down to. The nearest comes first, in big figures.',
     example: '"Mid-term exam" shows "12 days", then "Tomorrow", then "Today".',
@@ -97,6 +110,13 @@ const USE_CASES: UseCase[] = [
     what: 'A report compares a week or month with the one before: hours, daily goals met and a day-by-day chart.',
     example: 'This week: 14 hours, up from 11, with daily goals met on 5 of 6 planned days.',
     where: 'Progress, Report tab',
+  },
+  {
+    title: 'Look back at your week',
+    what: 'Two short questions and one focus for the week after, which then stays on Today all week. Today offers it on Sunday and Monday.',
+    example:
+      'What went well: "Kept my mornings". What got in the way: "Phone on the desk". Focus: "Finish the draft of chapter 3".',
+    where: 'Progress, Week and month report',
   },
   {
     title: 'Use it on every device, or on one with no account',

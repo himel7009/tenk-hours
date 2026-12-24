@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { usePersistentState } from '../../components/usePersistentState';
-import { daysBetween, fromDayKey, type DayKey } from '../../domain/dates';
+import { daysBetween, fromDayKey, isDayKey, type DayKey } from '../../domain/dates';
 import { formatDuration } from '../../domain/format';
 import {
   periodContaining,
@@ -18,10 +18,12 @@ import {
   remainingLabel,
   summarizeLibrary,
 } from '../../domain/library';
+import { weekOf } from '../../domain/weeklyReview';
 import { useTrackerStore } from '../../store/trackerStore';
 import { useBadHabitsLocked } from '../badHabits/lockSession';
 import { useToday } from '../progress/useNow';
 import { useReport, useTrend } from '../progress/useReport';
+import { WeekReviewCard } from './WeekReviewCard';
 import styles from './ReportPage.module.css';
 
 const TREND_LENGTH: Record<PeriodKind, number> = { day: 14, week: 8, month: 6 };
@@ -29,9 +31,22 @@ const TREND_LENGTH: Record<PeriodKind, number> = { day: 14, week: 8, month: 6 };
 /** A week or month in figures; the Report tab of the Progress page. */
 export function ReportView() {
   const today = useToday();
-  const [kind, setKind] = usePersistentState<PeriodKind>('tenk.reportPeriod', 'week');
+  const [savedKind, setSavedKind] = usePersistentState<PeriodKind>('tenk.reportPeriod', 'week');
+  // `?week=2026-12-21` opens that week with its review ready to write.
+  const [params] = useSearchParams();
+  const [askedWeek, setAskedWeek] = useState<DayKey | null>(() => {
+    const week = params.get('week');
+    return isDayKey(week) && week <= today ? weekOf(week) : null;
+  });
+  const kind = askedWeek ? 'week' : savedKind;
+  const setKind = (next: PeriodKind) => {
+    setAskedWeek(null);
+    setSavedKind(next);
+  };
   // How many periods back from the current one. Resets when switching kind.
-  const [offset, setOffset] = useState(0);
+  const [offset, setOffset] = useState(() =>
+    askedWeek ? daysBetween(askedWeek, weekOf(today)) / 7 : 0,
+  );
   const period = useMemo(
     () => shiftPeriod(periodContaining(kind, today), -offset),
     [kind, today, offset],
@@ -100,6 +115,13 @@ export function ReportView() {
 
       <div className={styles.grid}>
         <Summary report={report} noun={noun} />
+        {kind === 'week' && (
+          <WeekReviewCard
+            key={period.start}
+            week={period.start}
+            startOpen={period.start === askedWeek}
+          />
+        )}
         <DailyChart report={report} today={today} />
         <section
           className={`${styles.card} ${styles.trendCard}`}

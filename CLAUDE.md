@@ -294,6 +294,31 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   was done each day and what was planned but moved on. Done to-dos are kept,
   not cleared. A to-do whose domain or skill is deleted becomes General.
 
+## Do first, when and where, weekly review
+
+Three small additions (2026-12-24) that live inside existing pages; the user's
+faculty member found Tenk too complex, so none has a page or tab of its own.
+
+- Do first: `Todo.focusDay` (column `focus_day`) is the day it was starred for,
+  so a star means something on that day only and is never cleared. At most
+  `FOCUS_MAX` (3) open ones a day (`canAddFocus`), enforced in the UI.
+  `TodayView` lists them first, in both groupings, and not again below.
+- When and where: `Skill.cue` (column `cue`, one line, 120 characters), set by
+  `CueLine` on the tracker's page (`setCue`), not in the tracker form. The
+  Today card shows it while the tracker is planned and its goal unmet.
+- Weekly review: `WeeklyReview` (table `weekly_reviews`,
+  `domain/weeklyReview.ts`), one per week, keyed by its Monday. The id comes
+  from the week (`weeklyReviewId`), the same in every account, so the primary
+  key is (`user_id`, `id`) and its upsert conflicts on both. Emptying a review
+  deletes it. `WeekReviewCard` is in the week report only;
+  `/report?view=report&week=<day>` opens a week with the form ready.
+  `focusForWeek` puts last week's focus on the Today card. `weekToReview`
+  offers a review on Sunday and Monday only, if that week has time logged.
+- Storage v19 moves the skill and to-do cursors back to `V19_RELEASED`, so a
+  device that pulled rows before it knew the new columns pulls them again
+  instead of blanking them on its next edit. Do the same for any later column
+  added to an existing table.
+
 ## Countdowns
 
 `Countdown` (table `countdowns`, `domain/countdowns.ts`) is a day to count
@@ -468,8 +493,9 @@ connector. If the code goes first, sync
 fails for signed-in users until the migration is applied (their data stays
 safe on the device and syncs afterwards).
 
-All twenty-two migrations in `supabase/migrations/` are applied to the live
-project as of 2026-12-21 (the last, `mind_maps`, on that day).
+The first twenty-two migrations in `supabase/migrations/` are applied to the
+live project as of 2026-12-21 (the last of them `mind_maps`).
+`20261224180000_focus_cue_review` must be applied before its code reaches `main`.
 
 ## Releases
 

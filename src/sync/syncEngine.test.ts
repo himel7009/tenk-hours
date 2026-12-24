@@ -1,3 +1,4 @@
+import { weeklyReviewId, type WeeklyReview } from '../domain/weeklyReview';
 import type { Countdown } from '../domain/countdowns';
 import type { MindMap, MindNode } from '../domain/mindMaps';
 import type { Weekday } from '../domain/routine';
@@ -27,6 +28,7 @@ class FakeRemote implements RemoteStore {
   moneyEntries = new Map<string, { row: MoneyEntry; deleted: boolean; at: number }>();
   debts = new Map<string, { row: Debt; deleted: boolean; at: number }>();
   debtPayments = new Map<string, { row: DebtPayment; deleted: boolean; at: number }>();
+  weeklyReviews = new Map<string, { row: WeeklyReview; deleted: boolean; at: number }>();
   countdowns = new Map<string, { row: Countdown; deleted: boolean; at: number }>();
   mindMaps = new Map<string, { row: MindMap; deleted: boolean; at: number }>();
   mindNodes = new Map<string, { row: MindNode; deleted: boolean; at: number }>();
@@ -67,6 +69,10 @@ class FakeRemote implements RemoteStore {
     }
     for (const id of batch.debtPaymentDeletes) this.softDelete(this.debtPayments, id, at);
     for (const id of batch.debtDeletes) this.softDelete(this.debts, id, at);
+    for (const row of batch.weeklyReviewUpserts) {
+      this.weeklyReviews.set(row.id, { row, deleted: false, at });
+    }
+    for (const id of batch.weeklyReviewDeletes) this.softDelete(this.weeklyReviews, id, at);
     for (const row of batch.countdownUpserts) {
       this.countdowns.set(row.id, { row, deleted: false, at });
     }
@@ -88,6 +94,7 @@ class FakeRemote implements RemoteStore {
     moneyCursor,
     countdownCursor,
     mindMapCursor,
+    weeklyReviewCursor,
   }: SyncCursors): Promise<RemoteChanges> {
     const changed = <T>(
       rows: Map<string, { row: T; deleted: boolean; at: number }>,
@@ -110,7 +117,9 @@ class FakeRemote implements RemoteStore {
     const countdowns = changed(this.countdowns, countdownCursor);
     const mindMaps = changed(this.mindMaps, mindMapCursor);
     const mindNodes = changed(this.mindNodes, mindMapCursor);
+    const weeklyReviews = changed(this.weeklyReviews, weeklyReviewCursor);
     return {
+      weeklyReviews,
       countdowns,
       mindMaps,
       mindNodes,
@@ -139,6 +148,7 @@ class FakeRemote implements RemoteStore {
         ]),
         countdownCursor: newest(countdownCursor, countdowns),
         mindMapCursor: newest(mindMapCursor, [...mindMaps, ...mindNodes]),
+        weeklyReviewCursor: newest(weeklyReviewCursor, weeklyReviews),
       },
     };
   }
@@ -397,6 +407,29 @@ describe('failures and races', () => {
     expect(remote.countdowns.get('far-away')?.deleted).toBe(true);
   });
 
+  it('syncs weekly reviews, and two devices share one per week', async () => {
+    store().adoptAccount('user-1');
+    const text = { wentWell: 'Early starts', gotInTheWay: '', nextFocus: 'Chapter 3' };
+    store().saveWeeklyReview('2026-12-14', text);
+    await sync(remote);
+    const id = weeklyReviewId('2026-12-14');
+    expect(remote.weeklyReviews.get(id)?.row.nextFocus).toBe('Chapter 3');
+    expect(store().sync.pendingWeeklyReviews).toEqual({});
+
+    remote.weeklyReviews.set(id, {
+      row: { ...remote.weeklyReviews.get(id)!.row, nextFocus: 'Chapter 4' },
+      deleted: false,
+      at: ++remote.clock,
+    });
+    await sync(remote);
+    expect(store().weeklyReviews.map((r) => r.nextFocus)).toEqual(['Chapter 4']);
+
+    // Emptying a review removes it.
+    store().saveWeeklyReview('2026-12-14', { wentWell: ' ', gotInTheWay: '', nextFocus: '' });
+    await sync(remote);
+    expect(remote.weeklyReviews.get(id)?.deleted).toBe(true);
+  });
+
   it('syncs mind maps and their branches both ways', async () => {
     store().adoptAccount('user-1');
     const mapId = store().addMindMap({ title: 'Travel', icon: '✈️', color: 'cobalt' })!;
@@ -448,6 +481,7 @@ describe('failures and races', () => {
       countdowns: [],
       mindMaps: [],
       mindNodes: [],
+      weeklyReviews: [],
     });
     await sync(remote);
 

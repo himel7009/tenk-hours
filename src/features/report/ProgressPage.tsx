@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { usePersistentState } from '../../components/usePersistentState';
 import { ActivityCalendar } from '../progress/ActivityCalendar';
 import { HoursCalendar } from '../progress/HoursCalendar';
@@ -12,7 +13,15 @@ type View = 'overview' | 'report';
 
 /** Everything that looks back: the calendars, and the week or month report. */
 export function ProgressPage() {
-  const [view, setView] = usePersistentState<View>('tenk.progressView', 'overview');
+  const [params, setParams] = useSearchParams();
+  const [savedView, setSavedView] = usePersistentState<View>('tenk.progressView', 'overview');
+  // `?view=report` opens the report, whatever was open last.
+  const asked = params.get('view');
+  const view = asked === 'overview' || asked === 'report' ? asked : savedView;
+  const setView = (next: View) => {
+    setSavedView(next);
+    setParams({ view: next }, { replace: true });
+  };
   return (
     <>
       <h1 className={styles.heading}>Progress</h1>

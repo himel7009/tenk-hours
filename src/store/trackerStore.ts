@@ -28,6 +28,13 @@ import {
 } from '../domain/money';
 import type { ImportedSheet } from '../domain/moneyImport';
 import { cleanTodoTitle, cleanTodoUrl, type Todo, type TodoId } from '../domain/todos';
+import {
+  cleanWeeklyReview,
+  isEmptyReview,
+  weeklyReviewId,
+  type WeeklyReview,
+  type WeeklyReviewInput,
+} from '../domain/weeklyReview';
 import { cleanCountdownTitle, type Countdown, type CountdownId } from '../domain/countdowns';
 import {
   branchIds,
@@ -56,7 +63,12 @@ import {
 } from '../domain/badHabits';
 import type { Domain, DomainId } from '../domain/domains';
 import type { LibraryItem, LibraryItemId } from '../domain/library';
-import { DEFAULT_DAILY_GOAL_MINUTES, DEFAULT_ICONS, type TrackerKind } from '../domain/types';
+import {
+  cleanCue,
+  DEFAULT_DAILY_GOAL_MINUTES,
+  DEFAULT_ICONS,
+  type TrackerKind,
+} from '../domain/types';
 import type {
   ActiveTimer,
   Session,
@@ -77,8 +89,14 @@ import {
 } from '../sync/types';
 
 /** Bump when the persisted shape changes and add a step to `migrate`. */
-const STORAGE_VERSION = 18;
+const STORAGE_VERSION = 19;
 const STORAGE_KEY = 'tenk';
+/**
+ * The day v19 (when and where, do first) came out. A device still on an older
+ * version may have pulled rows without the new columns, and would blank them
+ * on its next edit; upgrading pulls everything changed since once more.
+ */
+const V19_RELEASED = '2026-12-24T00:00:00.000Z';
 
 /** Timer runs shorter than this are treated as accidental and not saved. */
 export const MIN_TIMER_MS = 60_000;
@@ -123,6 +141,7 @@ interface TrackerState {
   countdowns: Countdown[];
   mindMaps: MindMap[];
   mindNodes: MindNode[];
+  weeklyReviews: WeeklyReview[];
   activeTimer: ActiveTimer | null;
   theme: Theme;
   /** Per device, like the theme; never synced. */
@@ -139,6 +158,8 @@ interface TrackerActions {
   addSkill: (kind: TrackerKind, input: SkillInput) => SkillId;
   /** Changes a skill. Passing a kind switches a skill to a project or back. */
   updateSkill: (id: SkillId, input: SkillInput & { kind?: TrackerKind }) => void;
+  /** Sets when and where a tracker happens; '' clears it. */
+  setCue: (id: SkillId, cue: string) => void;
   /** Turns a tracker's streak on or off. */
   setKeepStreak: (id: SkillId, keepStreak: boolean) => void;
   /** Removes the skill and every session logged against it. */
@@ -215,6 +236,11 @@ interface TrackerActions {
     patch: Partial<TodoPlace & { title: string; deadline: DayKey | null; url: string }>,
   ) => void;
   deleteTodo: (id: TodoId) => void;
+  /** Picks a to-do to do first on a day, or null to unpick it. */
+  setTodoFocus: (id: TodoId, day: DayKey | null) => void;
+
+  /** Saves the look back at the week starting on `week`; an empty one is removed. */
+  saveWeeklyReview: (week: DayKey, input: WeeklyReviewInput) => void;
 
   /** Adds a day to count down to; false if the title is empty. */
   addCountdown: (input: CountdownInput) => boolean;
@@ -286,6 +312,7 @@ interface TrackerActions {
       | 'countdowns'
       | 'mindMaps'
       | 'mindNodes'
+      | 'weeklyReviews'
     >,
   ) => void;
 
@@ -319,6 +346,7 @@ const initialState: TrackerState = {
   countdowns: [],
   mindMaps: [],
   mindNodes: [],
+  weeklyReviews: [],
   activeTimer: null,
   theme: 'system',
   surface: 'solid',
@@ -340,7 +368,8 @@ type PendingKey =
   | 'pendingDebtPayments'
   | 'pendingCountdowns'
   | 'pendingMindMaps'
-  | 'pendingMindNodes';
+  | 'pendingMindNodes'
+  | 'pendingWeeklyReviews';
 
 /** Records local changes for the next push. A no-op while used as a guest. */
 export type MoneySectionInput = Pick<MoneySection, 'name' | 'icon' | 'color' | 'carryOver'>;
@@ -423,6 +452,14 @@ export const useTrackerStore = create<TrackerStore>()(
         }));
         return skill.id;
       },
+
+      setCue: (id, cue) =>
+        set((state) => ({
+          skills: state.skills.map((skill) =>
+            skill.id === id ? { ...skill, cue: cleanCue(cue) } : skill,
+          ),
+          sync: markPending(state.sync, 'pendingSkills', [id], 'upsert'),
+        })),
 
       setKeepStreak: (id, keepStreak) =>
         set((state) => ({
@@ -743,6 +780,32 @@ export const useTrackerStore = create<TrackerStore>()(
           todos: state.todos.filter((todo) => todo.id !== id),
           sync: markPending(state.sync, 'pendingTodos', [id], 'delete'),
         })),
+
+      setTodoFocus: (id, day) =>
+        set((state) => ({
+          todos: state.todos.map((todo) => (todo.id === id ? { ...todo, focusDay: day } : todo)),
+          sync: markPending(state.sync, 'pendingTodos', [id], 'upsert'),
+        })),
+
+      saveWeeklyReview: (week, input) =>
+        set((state) => {
+          const id = weeklyReviewId(week);
+          const clean = cleanWeeklyReview(input);
+          const existing = state.weeklyReviews.find((review) => review.id === id);
+          const others = state.weeklyReviews.filter((review) => review.id !== id);
+          if (isEmptyReview(clean)) {
+            if (!existing) return state;
+            return {
+              weeklyReviews: others,
+              sync: markPending(state.sync, 'pendingWeeklyReviews', [id], 'delete'),
+            };
+          }
+          const review = { id, week, createdAt: existing?.createdAt ?? Date.now(), ...clean };
+          return {
+            weeklyReviews: [...others, review],
+            sync: markPending(state.sync, 'pendingWeeklyReviews', [id], 'upsert'),
+          };
+        }),
 
       addCountdown: (input) => {
         const title = cleanCountdownTitle(input.title);
@@ -1151,6 +1214,7 @@ export const useTrackerStore = create<TrackerStore>()(
         countdowns,
         mindMaps,
         mindNodes,
+        weeklyReviews,
       }) =>
         set((state) => {
           // Restoring a backup replaces the account's data too: everything
@@ -1170,6 +1234,7 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingCountdowns', ids(state.countdowns), 'delete');
           sync = markPending(sync, 'pendingMindNodes', ids(state.mindNodes), 'delete');
           sync = markPending(sync, 'pendingMindMaps', ids(state.mindMaps), 'delete');
+          sync = markPending(sync, 'pendingWeeklyReviews', ids(state.weeklyReviews), 'delete');
           sync = markPending(sync, 'pendingSkills', ids(skills), 'upsert');
           sync = markPending(sync, 'pendingSessions', ids(sessions), 'upsert');
           sync = markPending(sync, 'pendingLibrary', ids(library), 'upsert');
@@ -1184,6 +1249,7 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingCountdowns', ids(countdowns), 'upsert');
           sync = markPending(sync, 'pendingMindMaps', ids(mindMaps), 'upsert');
           sync = markPending(sync, 'pendingMindNodes', ids(mindNodes), 'upsert');
+          sync = markPending(sync, 'pendingWeeklyReviews', ids(weeklyReviews), 'upsert');
           return {
             skills,
             sessions,
@@ -1199,6 +1265,7 @@ export const useTrackerStore = create<TrackerStore>()(
             countdowns,
             mindMaps,
             mindNodes,
+            weeklyReviews,
             activeTimer: null,
             sync,
           };
@@ -1226,6 +1293,7 @@ export const useTrackerStore = create<TrackerStore>()(
               countdowns: [],
               mindMaps: [],
               mindNodes: [],
+              weeklyReviews: [],
               activeTimer: null,
               // The lock belonged to whoever used the device before.
               badHabitLock: null,
@@ -1246,6 +1314,7 @@ export const useTrackerStore = create<TrackerStore>()(
           sync = markPending(sync, 'pendingCountdowns', ids(state.countdowns), 'upsert');
           sync = markPending(sync, 'pendingMindMaps', ids(state.mindMaps), 'upsert');
           sync = markPending(sync, 'pendingMindNodes', ids(state.mindNodes), 'upsert');
+          sync = markPending(sync, 'pendingWeeklyReviews', ids(state.weeklyReviews), 'upsert');
           return { sync };
         }),
 
@@ -1266,7 +1335,15 @@ export const useTrackerStore = create<TrackerStore>()(
             pendingCountdowns,
             pendingMindMaps,
             pendingMindNodes,
+            pendingWeeklyReviews,
           } = state.sync;
+
+          const weeklyReviews = new Map(state.weeklyReviews.map((r) => [r.id, r]));
+          for (const { row, deleted } of changes.weeklyReviews) {
+            if (pendingWeeklyReviews[row.id]) continue;
+            if (deleted) weeklyReviews.delete(row.id);
+            else weeklyReviews.set(row.id, row);
+          }
 
           const skills = new Map(state.skills.map((skill) => [skill.id, skill]));
           for (const { row, deleted } of changes.skills) {
@@ -1379,6 +1456,7 @@ export const useTrackerStore = create<TrackerStore>()(
             checkIns: [...checkIns.values()].filter((c) => badHabits.has(c.habitId)),
             todos: [...todos.values()],
             countdowns: [...countdowns.values()],
+            weeklyReviews: [...weeklyReviews.values()],
             mindMaps: [...mindMaps.values()],
             // A map or branch deleted on another device takes its branches with it.
             mindNodes: pruneMindNodes([...mindMaps.values()], [...mindNodes.values()]),
@@ -1427,6 +1505,10 @@ export const useTrackerStore = create<TrackerStore>()(
             pendingCountdowns: withoutAcknowledged(state.sync.pendingCountdowns, pushed.countdowns),
             pendingMindMaps: withoutAcknowledged(state.sync.pendingMindMaps, pushed.mindMaps),
             pendingMindNodes: withoutAcknowledged(state.sync.pendingMindNodes, pushed.mindNodes),
+            pendingWeeklyReviews: withoutAcknowledged(
+              state.sync.pendingWeeklyReviews,
+              pushed.weeklyReviews,
+            ),
           },
         })),
 
@@ -1451,6 +1533,7 @@ export const useTrackerStore = create<TrackerStore>()(
         countdowns,
         mindMaps,
         mindNodes,
+        weeklyReviews,
         activeTimer,
         theme,
         surface,
@@ -1460,6 +1543,7 @@ export const useTrackerStore = create<TrackerStore>()(
         countdowns,
         mindMaps,
         mindNodes,
+        weeklyReviews,
         skills,
         sessions,
         library,
@@ -1600,6 +1684,19 @@ export const useTrackerStore = create<TrackerStore>()(
             pendingMindNodes: {},
           };
         }
+        // v18 predates weekly reviews, with a cursor of their own, and the
+        // when-and-where and do-first columns (see V19_RELEASED).
+        if (version < 19) {
+          const sync = state.sync ?? initialSyncState;
+          state.weeklyReviews = [];
+          state.sync = {
+            ...sync,
+            cursor: noLaterThan(sync.cursor, V19_RELEASED),
+            todoCursor: noLaterThan(sync.todoCursor, V19_RELEASED),
+            weeklyReviewCursor: null,
+            pendingWeeklyReviews: {},
+          };
+        }
         // v13 predates debts.
         if (version < 14) {
           state.debts = [];
@@ -1627,6 +1724,11 @@ export const useTrackerStore = create<TrackerStore>()(
   ),
 );
 
+/** A cursor moved back to `limit` if it is past it. */
+function noLaterThan(cursor: string | null, limit: string): string | null {
+  return cursor !== null && Date.parse(cursor) > Date.parse(limit) ? limit : cursor;
+}
+
 const ids = (rows: readonly { id: string }[]) => rows.map((row) => row.id);
 
 export function hasPendingChanges(sync: SyncState): boolean {
@@ -1645,6 +1747,7 @@ export function hasPendingChanges(sync: SyncState): boolean {
     sync.pendingCountdowns,
     sync.pendingMindMaps,
     sync.pendingMindNodes,
+    sync.pendingWeeklyReviews,
   ].some((pending) => Object.keys(pending).length > 0);
 }
 

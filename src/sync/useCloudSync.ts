@@ -32,6 +32,7 @@ const LIVE_TABLES = [
   'countdowns',
   'mind_maps',
   'mind_map_nodes',
+  'weekly_reviews',
 ] as const;
 
 let activeController: SyncController | null = null;

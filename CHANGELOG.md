@@ -2,6 +2,15 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-24
+
+- **Easier to find your way around.** The long home page is now three pages: **Today** (goals, to-dos and today's log, with your week and countdowns beside them), **Skills & habits** (everything you track, one tab per kind) and **Progress** (the 7-day chart, hours calendar, year map and the week and month report). Nothing was removed.
+- **Start from Today.** Each goal on the Today card has a Start button that opens the timer on the spot, and its name opens its page.
+- **A bar at the bottom on phones and tablets.** Today, Skills & habits, Progress, Money and More stay in reach while you scroll. More holds Library, Mind maps, Settings, the guide and the privacy page.
+- **A gentler start.** New visitors pick between a skill, a habit and a project, each explained in a line, then follow three first steps that tick themselves off.
+- **The Skills tab lists every skill**, with its domain named on the card. Skills inside a domain used to show only under Domains.
+- **On a phone, a skill's timer comes before its grid of hours**, and every page now opens at its top instead of partway down.
+
 ## 2026-12-21
 
 - **Pick a shape for mind map branches.** Branches and the idea in the middle are now capsules. Two other shapes sit at the left of the map's toolbar: leaves (two opposite corners rounded) and the earlier rounded boxes. Your choice is kept on this device.

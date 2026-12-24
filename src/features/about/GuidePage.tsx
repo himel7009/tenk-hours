@@ -14,7 +14,7 @@ const USE_CASES: UseCase[] = [
     what: 'Add a skill, set a daily goal and start a timer whenever you practise. Every hour fills a square of its 10,000-hour grid, and Tenk works out your pace and when you would reach the goal.',
     example:
       'Rina adds "Python" with a one hour daily goal. She starts a 50 minute timer, types "Exercises from chapter 4", and the time is saved when it ends. The skill page shows 1.2 of 10,000 hours and a 3-day streak.',
-    where: 'Home, Skills tab, then a skill',
+    where: 'Skills & habits, Skills tab, then a skill',
   },
   {
     title: 'Study in short rounds with breaks',
@@ -28,41 +28,41 @@ const USE_CASES: UseCase[] = [
     what: 'Habits work like skills without a 10,000-hour target. A day counts towards the streak once its daily goal is met. Streaks can be switched off for anything.',
     example:
       'Arif adds "Reading" with a 30 minute goal. Each evening he logs his time, and the habit card shows his streak growing.',
-    where: 'Home, Habits tab',
+    where: 'Skills & habits, Habits tab',
   },
   {
     title: 'Track a project with no finish line',
     what: 'A project adds up time with no target, like a thesis, an app or a club event. It can keep a streak if you want one.',
     example:
       'A final year student adds "Thesis" as a project and sees 86 hours spent so far, and how many of them came this month.',
-    where: 'Home, Projects tab',
+    where: 'Skills & habits, Projects tab',
   },
   {
     title: 'Group related skills into a domain',
     what: 'A domain collects skills and projects and adds up their hours. Its streak holds as long as one of its skills keeps up.',
     example:
       'The domain "AI" holds Machine learning, Deep learning and the project "Image classifier", with 140 hours across all three.',
-    where: 'Home, Domains tab',
+    where: 'Skills & habits, Domains tab',
   },
   {
     title: 'Plan a weekly routine',
     what: 'Choose the weekdays each skill, habit or project is on. Days off the routine never break a streak, and single days can be added or skipped.',
     example:
       'Maths on Sunday, Tuesday and Thursday, Programming every weekday, Guitar on Friday. A sick Tuesday is skipped from the week card and the streak is safe.',
-    where: 'Home, the week card',
+    where: 'Today, the Your week card',
   },
   {
     title: 'Keep a to-do list for today',
     what: 'Add to-dos to a skill, habit, project or General, with an optional deadline and a link. Unfinished ones move to the next routine day by themselves.',
     example:
       '"Submit lab report 3" under Physics, due Thursday, with a link to the course page. Tenk shows "2 days left" until it is ticked off.',
-    where: 'Home, Today tab',
+    where: 'Today, the To-do list',
   },
   {
     title: 'Count down to an exam or a deadline',
     what: 'Add a day to count down to. The nearest comes first, in big figures.',
     example: '"Mid-term exam" shows "12 days", then "Tomorrow", then "Today".',
-    where: 'Home, Countdowns card',
+    where: 'Today, the Countdowns card',
   },
   {
     title: 'Follow books and courses',
@@ -83,7 +83,7 @@ const USE_CASES: UseCase[] = [
     what: 'Answer once a day: clean or slipped. Tenk counts clean days in a row and shows which weekdays are hardest. A PIN can hide them on a shared device.',
     example:
       '"No phone after midnight" reaches 9 clean days, and its page shows that most slips fall on Fridays.',
-    where: 'Home, Bad habits tab',
+    where: 'Skills & habits, Bad habits tab',
   },
   {
     title: 'Keep a simple budget',
@@ -96,7 +96,7 @@ const USE_CASES: UseCase[] = [
     title: 'See how your week or month went',
     what: 'A report compares a week or month with the one before: hours, daily goals met and a day-by-day chart.',
     example: 'This week: 14 hours, up from 11, with daily goals met on 5 of 6 planned days.',
-    where: 'Report',
+    where: 'Progress, Report tab',
   },
   {
     title: 'Use it on every device, or on one with no account',
@@ -137,8 +137,8 @@ export function GuidePage() {
         <h2>Getting started in two minutes</h2>
         <ol className={styles.list}>
           <li>Open Tenk. No sign-up is needed.</li>
-          <li>On the home page, add a skill you are learning and set a daily goal.</li>
-          <li>Start a timer, say what you are working on, and get to work.</li>
+          <li>On the Today page, add a skill you are learning and set a daily goal.</li>
+          <li>Press Start beside it, say what you are working on, and get to work.</li>
           <li>Add a habit or two, and a to-do for today.</li>
           <li>Sign in later from Settings if you want your data on more than one device.</li>
         </ol>

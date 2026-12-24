@@ -6,11 +6,9 @@
 
 .header {
   display: flex;
-  /* On narrow screens the navigation drops below the wordmark. */
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-4);
   padding: var(--space-5) 0;
 }
 
@@ -45,9 +43,74 @@
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  margin-left: auto;
+}
+
+/* Everyday pages, extra tools and settings, with a hairline between. */
+.navGroup {
+  display: flex;
   gap: var(--space-1);
+}
+
+.navGroup + .navGroup {
+  margin-left: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--line);
+}
+
+/* Phones and tablets: the main pages stay in reach at the bottom. */
+.bottomBar {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  display: none;
+  justify-content: space-around;
+  padding: var(--space-1) var(--space-2);
+  padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--panel-border, var(--line));
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--glass-filter, none);
+  backdrop-filter: var(--glass-filter, none);
+}
+
+.bottomLink {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 3rem;
+  padding: var(--space-1);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bottomLink[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bottomLink svg {
+  box-sizing: content-box;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 2px 0.9rem;
+  border-radius: 999px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottomLink[aria-current] svg {
+  background: var(--fill);
+  box-shadow: var(--fill-edge, none);
+  color: var(--on-fill);
 }
 
 .navLink {
@@ -64,7 +127,7 @@
   color: var(--ink);
 }
 
-.navLinkActive {
+.navLink[aria-current] {
   color: var(--ink);
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass-filter, none);
@@ -116,20 +179,26 @@
   border-radius: 999px;
 }
 
-:global(:root[data-surface='glass']) .navLinkActive {
+:global(:root[data-surface='glass']) .navLink[aria-current] {
   background: var(--fill);
   color: var(--on-fill);
   box-shadow: var(--fill-edge, none);
 }
 
-/* On a phone the pill spans the screen and its links tighten up. */
-@media (max-width: 30rem) {
-  :global(:root[data-surface='glass']) .nav {
-    width: 100%;
-    justify-content: space-between;
+@media (max-width: 60rem) {
+  .nav {
+    display: none;
   }
 
-  :global(:root[data-surface='glass']) .navLink {
-    padding: var(--space-2) var(--space-2);
+  .bottomBar {
+    display: flex;
+  }
+
+  .header {
+    padding-bottom: var(--space-2);
+  }
+
+  .shell {
+    padding-bottom: calc(var(--space-8) + 3rem);
   }
 }

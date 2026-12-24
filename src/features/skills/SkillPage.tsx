@@ -32,7 +32,7 @@ export function SkillPage() {
       <div>
         <h1>This page no longer exists</h1>
         <p className={styles.missing}>
-          <Link to="/">Go to your skills and habits</Link>
+          <Link to="/skills">Go to your skills and habits</Link>
         </p>
       </div>
     );
@@ -64,8 +64,8 @@ function SkillDetail({ skill }: { skill: Skill }) {
   return (
     <div data-color={skill.color}>
       <header className={styles.header}>
-        <Link to="/" className={styles.back}>
-          Home
+        <Link to="/skills" className={styles.back}>
+          Skills & habits
         </Link>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>

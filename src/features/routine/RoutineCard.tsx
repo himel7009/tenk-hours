@@ -117,8 +117,8 @@ export function RoutineCard() {
         </>
       ) : (
         <p className={styles.empty}>
-          Studying everything every day spreads you thin. Pick the days for each domain, say AI on
-          Sunday and maths on Monday. Days off never break a streak.
+          Studying everything every day spreads you thin. Pick the days for each skill, say Python
+          on Sunday and maths on Monday. Days off never break a streak.
         </p>
       )}
 

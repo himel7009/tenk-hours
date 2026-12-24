@@ -4,6 +4,7 @@ Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
 ## 2026-12-24
 
+- **Domains are now groups, and they are optional.** There is nothing to set up first: when you add or edit a skill or project, the Group choice lets you pick a group or name a new one, or leave it on No group. The Groups tab, with each group's total hours, streak and daily plan, appears once you have a group. Your existing domains are groups now, with the same skills, hours, streaks and routine.
 - **Easier to find your way around.** The long home page is now three pages: **Today** (goals, to-dos and today's log, with your week and countdowns beside them), **Skills & habits** (everything you track, one tab per kind) and **Progress** (the 7-day chart, hours calendar, year map and the week and month report). Nothing was removed.
 - **Start from Today.** Each goal on the Today card has a Start button that opens the timer on the spot, and its name opens its page.
 - **A bar at the bottom on phones and tablets.** Today, Skills & habits, Progress, Money and More stay in reach while you scroll. More holds Library, Mind maps, Settings, the guide and the privacy page.

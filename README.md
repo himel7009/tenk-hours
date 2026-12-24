@@ -8,7 +8,7 @@
 
 **[✨ Open Tenk ✨](https://tenk-hours.netlify.app/)**
 
-Tenk is a web app and installable PWA for getting seriously good at things. Add a skill, group related skills under a domain, keep daily habits, and time every session with a countdown timer. Each skill fills a grid of 10,000 squares hour by hour, every skill, habit and domain can keep its own streak, and a weekly routine sets which days you work on what. A Library keeps your place in the books and courses you are working through, and the ones you want to take up next. Books, courses and to-dos can carry an optional deadline with a countdown, and the whole app can switch to a frosted glass style.
+Tenk is a web app and installable PWA for getting seriously good at things. Add a skill, put related skills in a group, keep daily habits, and time every session with a countdown timer. Each skill fills a grid of 10,000 squares hour by hour, every skill, habit and group can keep its own streak, and a weekly routine sets which days you work on what. A Library keeps your place in the books and courses you are working through, and the ones you want to take up next. Books, courses and to-dos can carry an optional deadline with a countdown, and the whole app can switch to a frosted glass style.
 
 Tenk works without an account, storing everything in your browser. Sign in with Google or an email and password and your data syncs across your devices.
 
@@ -59,19 +59,19 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 ### Tracking
 
 - **🎯 Skills and habits**: Long-term skills count towards 10,000 hours; habits are about showing up every day. Each gets its own emoji and colour automatically, never one already in use; pick from about 1,850 emoji, twelve colours or any colour of your own.
-- **🛠️ Projects**: Time the work you do on a project, with no target, just the hours you put in and a daily streak. Every project is in the Projects tab, whichever domain it sits in. Switch any skill to a project or back.
+- **🛠️ Projects**: Time the work you do on a project, with no target, just the hours you put in and a daily streak. Every project is in the Projects tab, whichever group it is in. Switch any skill to a project or back.
 - **🚫 Bad habits**: Habits you want to quit, with a daily yes or no check-in, a streak of clean days and your clean rate over the last 30 days, optionally hidden behind a PIN. Each has its own page with a calendar, its weak spots (riskiest weekday, usual gap between slips, the trend) and a month-by-month report.
-- **🧭 Domains**: Group related skills and projects under a field, such as AI holding machine learning and deep learning. A domain shows the combined hours of everything in it, a daily plan made of its skills' daily goals with today's progress against it, and a streak of its own.
-- **🟩 Activity calendar**: A GitHub-style year of squares, one per day, shaded by the time you put in. For everything together, for each domain and for each skill, habit and project, with past years a click away.
+- **🧭 Groups**: Optionally give related skills and projects the same group when you add or edit them, such as AI holding machine learning and deep learning. A group shows the combined hours of everything in it, a daily plan made of its skills' daily goals with today's progress against it, and a streak of its own.
+- **🟩 Activity calendar**: A GitHub-style year of squares, one per day, shaded by the time you put in. For everything together, for each group and for each skill, habit and project, with past years a click away.
 - **⏳ Countdowns**: Days to count down to, such as an exam or a thesis defence, nearest first, with the days left in big figures.
 - **🗓️ Hours calendar**: A month calendar where each day glows brighter the more hours you put in across everything (fixed two-hour steps, 10h+ glows), or shows an emoji per step, with the month's total and your best day.
 - **💸 Money**: Budgets per section (personal, meal, fund, your own), expenses written as "130 bus", money moved between sections, what is left and a fair daily amount, a report by day, week or month with spending by kind, debts you owe or are owed with deadlines and part payments, and import from a monthly expense sheet.
-- **☀️ Today and to-dos**: The Today page has to-dos grouped by domain and skill (an unfinished one moves on to that domain's next working day, with a history of what got done, and a search, place filter, deadline grouping and folding groups for long days), under the goals planned for today, each with a Start button.
-- **🗓 Weekly routine**: Plan which days you work on each skill, habit and project (or a whole domain at once), so you can go deep on a few things a day instead of a little of everything. Days off never break a streak. Change a single day without touching the routine: add something to today, or skip something, and the streak is kept.
+- **☀️ Today and to-dos**: The Today page has to-dos grouped by skill (an unfinished one moves on to that skill's next working day, with a history of what got done, and a search, place filter, deadline grouping and folding groups for long days), under the goals planned for today, each with a Start button.
+- **🗓 Weekly routine**: Plan which days you work on each skill, habit and project (or a whole group at once), so you can go deep on a few things a day instead of a little of everything. Days off never break a streak. Change a single day without touching the routine: add something to today, or skip something, and the streak is kept.
 - **🔥 Optional streaks**: Keep a streak on what you do every day and switch it off where it only adds pressure. Projects can keep one too.
-- **📊 Weekly and monthly report**: Total time against the same point last week or month, daily average, days you showed up, goals reached, a day-by-day chart, a trend of recent weeks or months, and a breakdown by skill, project and domain, and where each book and course stands.
+- **📊 Weekly and monthly report**: Total time against the same point last week or month, daily average, days you showed up, goals reached, a day-by-day chart, a trend of recent weeks or months, and a breakdown by skill, project and group, and where each book and course stands.
 - **⏱ Countdown timer**: Pick 25m, 50m, 1h, 2h or your own length down to the second, and pause it when you step away. Turn on rounds to split long stretches Pomodoro style (25 + 5 or 50 + 10); only focus time is saved, never the breaks. The session saves itself when the time is up, with a chime and a notification. There is a stopwatch and manual logging too, and every session can be edited afterwards.
-- **🔥 Streaks with daily goals**: Every skill, habit and domain can keep its own streak. A day only counts once its daily goal is reached (one hour by default), and planned days off never break it.
+- **🔥 Streaks with daily goals**: Every skill, habit and group can keep its own streak. A day only counts once its daily goal is reached (one hour by default), and planned days off never break it.
 
 ### Seeing progress
 

@@ -248,7 +248,7 @@ function parseCheckIn(value: unknown): CheckIn {
 
 function parseDomain(value: unknown): Domain {
   if (!isRecord(value) || !isUuid(value.id) || typeof value.name !== 'string') {
-    throw new BackupError('This backup contains a domain that cannot be read.');
+    throw new BackupError('This backup contains a group that cannot be read.');
   }
   return {
     id: value.id,

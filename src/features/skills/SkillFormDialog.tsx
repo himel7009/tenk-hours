@@ -6,7 +6,7 @@ import { Field, Input, Select } from '../../components/Field';
 import { Toggle } from '../../components/Toggle';
 import { WeekdayPicker } from '../../components/WeekdayPicker';
 import type { Weekday } from '../../domain/routine';
-import type { DomainId } from '../../domain/domains';
+import { DOMAIN_NAME_MAX, type DomainId } from '../../domain/domains';
 import {
   DEFAULT_DAILY_GOAL_MINUTES,
   DEFAULT_TARGET_HOURS,
@@ -21,6 +21,8 @@ import { LookPicker } from '../appearance/LookPicker';
 import { useLook } from '../appearance/useLook';
 import styles from './SkillFormDialog.module.css';
 
+/** The Group list's last choice, which asks for a name. */
+const NEW_GROUP = 'new';
 const MAX_TARGET_HOURS = 100_000;
 const MAX_DAILY_GOAL_MINUTES = 24 * 60;
 
@@ -41,7 +43,7 @@ type SkillFormDialogProps = { onClose: () => void } & (
   | {
       /** What to create. */
       kind: TrackerKind;
-      /** The domain a new skill starts in. */
+      /** The group a new skill starts in. */
       domainId?: DomainId | null;
       skill?: never;
     }
@@ -59,6 +61,7 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
   const updateSkill = useTrackerStore((state) => state.updateSkill);
   const deleteSkill = useTrackerStore((state) => state.deleteSkill);
   const domains = useTrackerStore((state) => state.domains);
+  const joinDomain = useTrackerStore((state) => state.joinDomain);
   const sessionCount = useTrackerStore(
     (state) => state.sessions.filter((session) => session.skillId === skill?.id).length,
   );
@@ -71,13 +74,15 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
   const [dailyGoal, setDailyGoal] = useState(
     String(skill?.dailyGoalMinutes ?? DEFAULT_DAILY_GOAL_MINUTES),
   );
-  const [domainId, setDomainId] = useState<DomainId | null>(
-    props.skill ? props.skill.domainId : (props.domainId ?? null),
+  // A group's id, '' for none or NEW_GROUP for one named below.
+  const [group, setGroup] = useState<DomainId>(
+    (props.skill ? props.skill.domainId : props.domainId) ?? '',
   );
+  const [newGroup, setNewGroup] = useState('');
   // Everything new starts with a streak; it is one switch away from off.
   const [keepStreak, setKeepStreak] = useState(skill?.keepStreak ?? true);
   const skills = useTrackerStore((state) => state.skills);
-  // A new skill starts on the days its domain's skills already share.
+  // A new skill starts on the days its group's skills already share.
   const daysInDomain = (id: DomainId | null) =>
     skills.find((s) => id !== null && s.domainId === id && s.id !== skill?.id)?.routineDays;
   const [routineDays, setRoutineDays] = useState<Weekday[]>(() => [
@@ -114,6 +119,13 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
       setError('Set a daily goal between 1 and 1,440 minutes.');
       return;
     }
+
+    const makesGroup = canJoinDomain(kind) && group === NEW_GROUP;
+    if (makesGroup && newGroup.trim() === '') {
+      setError('Name the new group, or choose No group.');
+      return;
+    }
+    const domainId = makesGroup ? joinDomain(newGroup, { icon, color }) : group || null;
 
     // Fields a kind does not use keep their last valid value, so switching a
     // project back to a skill restores its target and daily goal.
@@ -183,26 +195,46 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
 
         <LookPicker look={look} />
 
-        {canJoinDomain(kind) && domains.length > 0 && (
-          <Field label="Domain" hint="Its hours count towards the domain's total.">
+        {canJoinDomain(kind) && (
+          <Field
+            label="Group (optional)"
+            hint="Puts related skills together and adds up their hours, such as AI for machine learning and deep learning."
+          >
             {(id) => (
               <Select
                 id={id}
-                value={domainId ?? ''}
+                value={group}
                 onChange={(event) => {
-                  const next = event.target.value || null;
-                  setDomainId(next);
-                  const shared = daysInDomain(next);
+                  const next = event.target.value;
+                  setGroup(next);
+                  const shared = daysInDomain(next || null);
                   if (!skill && !daysTouched && shared) setRoutineDays([...shared]);
                 }}
               >
-                <option value="">No domain, on its own</option>
+                <option value="">No group</option>
                 {domains.map((domain) => (
                   <option key={domain.id} value={domain.id}>
                     {domain.icon} {domain.name}
                   </option>
                 ))}
+                <option value={NEW_GROUP}>New group…</option>
               </Select>
+            )}
+          </Field>
+        )}
+
+        {canJoinDomain(kind) && group === NEW_GROUP && (
+          <Field label="New group name">
+            {(id) => (
+              <Input
+                id={id}
+                type="text"
+                maxLength={DOMAIN_NAME_MAX}
+                placeholder="AI, music, languages"
+                autoFocus
+                value={newGroup}
+                onChange={(event) => setNewGroup(event.target.value)}
+              />
             )}
           </Field>
         )}

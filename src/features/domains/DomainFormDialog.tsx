@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Field, Input } from '../../components/Field';
-import type { Domain } from '../../domain/domains';
+import { DOMAIN_NAME_MAX, type Domain } from '../../domain/domains';
 import { useToastStore } from '../../store/toastStore';
 import { useTrackerStore } from '../../store/trackerStore';
 import { LookPicker } from '../appearance/LookPicker';
@@ -10,22 +10,21 @@ import { useLook } from '../appearance/useLook';
 import formStyles from '../skills/SkillFormDialog.module.css';
 
 interface DomainFormDialogProps {
-  /** The domain to edit. Omit to create a new one. */
-  domain?: Domain;
+  domain: Domain;
   onClose: () => void;
 }
 
+/** Renames, restyles or deletes a group. Groups are made from the skill form. */
 export function DomainFormDialog({ domain, onClose }: DomainFormDialogProps) {
-  const addDomain = useTrackerStore((state) => state.addDomain);
   const updateDomain = useTrackerStore((state) => state.updateDomain);
   const deleteDomain = useTrackerStore((state) => state.deleteDomain);
   const skillCount = useTrackerStore(
-    (state) => state.skills.filter((skill) => skill.domainId === domain?.id).length,
+    (state) => state.skills.filter((skill) => skill.domainId === domain.id).length,
   );
   const toast = useToastStore((state) => state.show);
 
-  const [name, setName] = useState(domain?.name ?? '');
-  const look = useLook({ kind: 'domain', name, current: domain, exceptId: domain?.id });
+  const [name, setName] = useState(domain.name);
+  const look = useLook({ kind: 'domain', name, current: domain, exceptId: domain.id });
   const { icon, color } = look;
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -34,40 +33,30 @@ export function DomainFormDialog({ domain, onClose }: DomainFormDialogProps) {
     event.preventDefault();
     const trimmed = name.trim();
     if (trimmed === '') {
-      setError('Give the domain a name.');
+      setError('Give the group a name.');
       return;
     }
 
-    const input = { name: trimmed, icon, color };
-    if (domain) {
-      updateDomain(domain.id, input);
-      toast('Changes saved');
-    } else {
-      addDomain(input);
-      toast(`Added ${trimmed}. Now add skills to it.`);
-    }
+    updateDomain(domain.id, { name: trimmed, icon, color });
+    toast('Changes saved');
     onClose();
   };
 
   const handleDelete = () => {
-    if (!domain) return;
     deleteDomain(domain.id);
     toast(`Deleted ${domain.name}. Its skills were kept.`);
     onClose();
   };
 
   return (
-    <Dialog title={domain ? 'Edit domain' : 'Add a domain'} onClose={onClose}>
+    <Dialog title="Edit group" onClose={onClose}>
       <form onSubmit={handleSubmit} className={formStyles.form} data-color={color} noValidate>
-        <Field
-          label="Name"
-          hint="A field that several skills belong to. Its hours are the total of those skills."
-        >
+        <Field label="Name" hint="Its hours are the total of the skills and projects in it.">
           {(id) => (
             <Input
               id={id}
               type="text"
-              maxLength={40}
+              maxLength={DOMAIN_NAME_MAX}
               placeholder="AI, music, languages"
               autoFocus
               value={name}
@@ -85,24 +74,23 @@ export function DomainFormDialog({ domain, onClose }: DomainFormDialogProps) {
         )}
 
         <div className={formStyles.actions}>
-          {domain &&
-            (confirmingDelete ? (
-              <Button variant="danger" onClick={handleDelete}>
-                {skillCount > 0
-                  ? `Delete domain, keep its ${skillCount} skill${skillCount === 1 ? '' : 's'}`
-                  : 'Confirm delete'}
-              </Button>
-            ) : (
-              <Button variant="danger" onClick={() => setConfirmingDelete(true)}>
-                Delete domain
-              </Button>
-            ))}
+          {confirmingDelete ? (
+            <Button variant="danger" onClick={handleDelete}>
+              {skillCount > 0
+                ? `Delete group, keep its ${skillCount} skill${skillCount === 1 ? '' : 's'}`
+                : 'Confirm delete'}
+            </Button>
+          ) : (
+            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>
+              Delete group
+            </Button>
+          )}
           <span className={formStyles.spacer} />
           <Button variant="quiet" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary">
-            {domain ? 'Save changes' : 'Add domain'}
+            Save changes
           </Button>
         </div>
       </form>

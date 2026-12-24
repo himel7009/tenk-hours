@@ -50,6 +50,27 @@ describe('sessions', () => {
   });
 });
 
+describe('groups', () => {
+  it('makes a group from its name, looking unlike the skill saved with it', () => {
+    const id = store().joinDomain('  Visual   arts ', { icon: '🎨', color: 'cobalt' });
+    const [group] = store().domains;
+    expect(group).toMatchObject({ id, name: 'Visual arts' });
+    expect(group!.icon).not.toBe('🎨');
+    expect(group!.color).not.toBe('cobalt');
+  });
+
+  it('joins the group that already has the name', () => {
+    const id = store().joinDomain('AI');
+    expect(store().joinDomain(' ai ')).toBe(id);
+    expect(store().domains).toHaveLength(1);
+  });
+
+  it('makes nothing from an empty name', () => {
+    expect(store().joinDomain('   ')).toBeNull();
+    expect(store().domains).toEqual([]);
+  });
+});
+
 describe('timer', () => {
   it('saves what the session was about as its note', () => {
     const skillId = newSkill();

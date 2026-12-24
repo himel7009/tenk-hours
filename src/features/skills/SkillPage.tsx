@@ -81,7 +81,11 @@ function SkillDetail({ skill }: { skill: Skill }) {
         <p className={styles.domain}>
           {domain && (
             <>
-              Part of {domain.icon} {domain.name}.{' '}
+              Part of{' '}
+              <Link to="/skills?tab=groups">
+                {domain.icon} {domain.name}
+              </Link>
+              .{' '}
             </>
           )}
           Planned {plannedPhrase(routine.days)}

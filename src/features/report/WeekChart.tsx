@@ -1,7 +1,7 @@
 import { fromDayKey, type DayKey } from '../../domain/dates';
 import type { Dashboard } from '../../domain/dashboard';
 import { formatDay, formatDuration } from '../../domain/format';
-import styles from './dashboard.module.css';
+import styles from '../dashboard/dashboard.module.css';
 
 const WIDTH = 420;
 const HEIGHT = 150;

@@ -7,7 +7,7 @@ import { HomePage } from '../features/dashboard/HomePage';
 import { LibraryPage } from '../features/library/LibraryPage';
 import { MindMapPage } from '../features/mindMaps/MindMapPage';
 import { MindMapsPage } from '../features/mindMaps/MindMapsPage';
-import { ReportPage } from '../features/report/ReportPage';
+import { ProgressPage } from '../features/report/ProgressPage';
 import { MoneyPage } from '../features/money/MoneyPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { SkillPage } from '../features/skills/SkillPage';
@@ -19,6 +19,8 @@ import { CustomColorStyles } from '../features/appearance/CustomColorStyles';
 import { NotFoundPage } from './NotFoundPage';
 import { GuidePage } from '../features/about/GuidePage';
 import { PrivacyPage } from '../features/about/PrivacyPage';
+import { MorePage } from './MorePage';
+import { TrackersPage } from '../features/trackers/TrackersPage';
 import { useApplyTheme } from './useApplyTheme';
 
 export function App() {
@@ -34,9 +36,11 @@ export function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="skills" element={<TrackersPage />} />
+          <Route path="more" element={<MorePage />} />
           <Route path="skills/:skillId" element={<SkillPage />} />
           <Route path="bad-habits/:habitId" element={<BadHabitPage />} />
-          <Route path="report" element={<ReportPage />} />
+          <Route path="report" element={<ProgressPage />} />
           <Route path="money" element={<MoneyPage />} />
           <Route path="library" element={<LibraryPage />} />
           <Route path="mind-maps" element={<MindMapsPage />} />

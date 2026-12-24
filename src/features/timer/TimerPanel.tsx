@@ -26,9 +26,11 @@ type Choice = number | 'custom' | 'open';
 
 interface TimerPanelProps {
   skill: Skill;
+  /** Called once a timer has been started from here. */
+  onStarted?: () => void;
 }
 
-export function TimerPanel({ skill }: TimerPanelProps) {
+export function TimerPanel({ skill, onStarted }: TimerPanelProps) {
   const { activeTimer, activeSkill, paused, start, pause, resume, stop, discard } = useTimer();
 
   if (activeTimer?.skillId === skill.id && activeTimer.pomodoro) {
@@ -69,7 +71,10 @@ export function TimerPanel({ skill }: TimerPanelProps) {
     <TimerSetup
       skill={skill}
       blockedBy={activeTimer ? (activeSkill?.name ?? 'something else') : null}
-      onStart={(seconds, plan, note) => start(skill.id, seconds, plan, note)}
+      onStart={(seconds, plan, note) => {
+        start(skill.id, seconds, plan, note);
+        onStarted?.();
+      }}
     />
   );
 }

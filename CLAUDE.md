@@ -107,7 +107,7 @@ migration plan.
   missed goal costs, so skipping never breaks a streak and an added day is a
   bonus. The lists are kept for good, since past streaks read them. Changed
   from the Change a day dialog (`ChangeDayDialog`, `buildDayPlan`) on the
-  Today tab and the week card.
+  Today page's week card.
 - Domains have no days of their own. A domain is on whenever one of its
   trackers is (`isDomainPlannedOn`); its streak skips days when none of its
   streak-keeping skills is required. The routine grid (`RoutineDialog`) lists
@@ -131,7 +131,7 @@ migration plan.
   `ActiveTimer.note` (optional, so timers from before it still load),
   shown in the running bar and panel, and saved as the session's note
   (`cleanSessionNote`, 140 characters like the column). Today's sessions
-  with their notes are the Today tab's log (`TodayLog`, `buildDayLog`);
+  with their notes are the Today page's log (`TodayLog`, `buildDayLog`);
   a tracker's session list scrolls inside its section.
 - Pomodoro (`ActiveTimer.pomodoro`, `domain/pomodoro.ts`) splits a countdown's
   focus time into rounds with breaks (`buildSchedule`). A break is the timer
@@ -179,34 +179,41 @@ per habit per day. Logic lives in `domain/badHabits.ts`.
   derived from check-ins and never stored. Tracking starts at the habit's
   creation or its earliest answer; today only counts as unanswered once over.
 
-## Home dashboard
+## Pages and navigation
 
-`features/dashboard/` is the home page: one CSS grid (`workspace`, named
-areas), no side rail. Wide screens: the Today card (two columns wide, its
-goals in as many columns as fit) beside Countdowns; then the week from the
-routine, the hours calendar, and the time cards (day, year, 7-day chart);
-then the year activity map; then the trackers in tabs (`TrackerTabs`:
-today, domains, skills, projects, habits, bad habits) across the full
-width. Below 62rem it is two columns; below 40rem one, with the tabs
-straight after Today and Countdowns. Every cell sizes to its content:
-nothing scrolls inside a column. (Until 2026-11-29 a sticky left rail held
-all the overview cards and grew too long to use.) The
-Today tab (`TodayTab`) is the to-do list, today's log and a nudge for
-unanswered bad habits; its count is to-dos left today. Each to-do's place
-links to its skill, habit or project page (`/skills/:id`). Domains, skills, projects and
-habits each have their own tab. The Projects tab
-lists every project, tagged with its domain (`SkillCard`'s `showDomain`).
-New trackers, projects included, start with `keepStreak` on.
-The open tab and each domain's
-collapsed state are remembered per browser (`usePersistentState`). All
-figures come from `summarizeDashboard`.
+Reworked 2026-12-24 after the user's faculty member tried Tenk and found it
+"too complex to navigate": the trackers and to-dos sat under two screens of
+charts, in a second row of tabs. The rule since: what to do comes first, looking
+back has its own page, and nothing is reachable only by scrolling past charts.
+
+- Three everyday pages: **Today** (`/`, `features/dashboard/`), **Skills &
+  habits** (`/skills`, `features/trackers/`) and **Progress** (`/report`,
+  `features/report/ProgressPage`). Money, Library and Mind maps are extra tools.
+  The lists live in `app/navigation.tsx`: the header shows all of them in groups;
+  up to 60rem wide a bottom bar takes over, with `/more` (`MorePage`) for what
+  does not fit. A new page goes in `HEADER_GROUPS`, `MorePage` and `MORE.also`.
+- Today: the Today card (each goal links to its page and has a Start button that
+  opens the timer in a dialog), First steps, the bad habits nudge, to-dos and
+  today's log on the left; the week, countdowns, day and year on the right.
+  Below 62rem the right side follows the left. Do not add charts of the past here.
+- `FirstSteps` shows three basics until all are done or it is hidden
+  (`tenk.firstStepsHidden`, per browser). With nothing tracked, Today is the
+  welcome: three choices, each saying what it is for.
+- Skills & habits: one tab per kind (`TrackerTabs`), the open one kept in
+  `tenk.trackersTab` and in the address (`/skills?tab=bad`). The Skills tab lists
+  every skill, tagged with its domain (until 2026-12-24 only those outside one,
+  which read as missing skills). Leaving the bad habits tab or page locks them.
+- Progress: Overview (7-day chart, hours calendar, year activity map) and the
+  week and month report (`ReportView`).
+- A new page opens at its top (`AppLayout`); Back keeps the browser's place.
+- New trackers, projects included, start with `keepStreak` on.
 
 ## Activity calendar
 
 `ActivityCalendar` (`features/progress/`, logic in `domain/activity.ts`) is the
 GitHub-style year of days: week columns, Sunday on top, five shades. With a
 daily goal the shades are fixed fractions of it; without one they are
-quartiles of the days shown. It is on the home page (all trackers combined
+quartiles of the days shown. It is on the Progress page (all trackers combined
 with `combineByDay`), on each domain (`DomainProgress.byDay`) and on each
 tracker's page. It is separate from the 10,000-hour grid (`HourField`).
 
@@ -273,7 +280,7 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   the store, sync and backups keep only `isWebUrl` links. It renders as a
   link beside the edit button (never inside it), opening in a new tab.
 - Today's list scrolls inside its card (`todayList`, about eight rows) so a
-  long day does not push the rest of the Today tab down.
+  long day does not push the rest of the page down.
 - Finding a to-do (since 2026-12-07, `domain/todoFind.ts`, `TodayView` in
   `TodoList`): with more than four open to-dos, a search (every word must
   appear in the title, place name or link site, accents ignored), chips to
@@ -296,7 +303,7 @@ works out calendar days left from today, with weeks or months spelled out
 for longer waits, "Tomorrow", "Today" and "N days ago". `listCountdowns`
 puts the nearest first and keeps passed ones on the card for a week
 (`COUNTDOWN_KEEP_DAYS`); older ones stay stored until deleted.
-`CountdownCard` sits in the home rail under the Today card; a row opens
+`CountdownCard` sits on the Today page; a row opens
 `CountdownDialog` to edit or delete. Own sync cursor
 (`sync.countdownCursor`, added in storage v17), in backups and live updates.
 
@@ -360,7 +367,7 @@ Skills, habits, projects, domains, bad habits and money sections each have an
 
 ## Report
 
-`features/report/` is the Report page (`/report`): a week (Monday to Sunday)
+`ReportView` in `features/report/` is the report on the Progress page (`/report`): a week (Monday to Sunday)
 or calendar month, from `domain/report.ts`. `buildReport` derives everything
 from sessions and check-ins; nothing is stored. While a period is still
 running it is compared with the same number of days of the one before, so a

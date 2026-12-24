@@ -17,162 +17,76 @@
   line-height: 1.45;
 }
 
-.welcomeActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.welcomeTime {
+/* Three plain choices, each saying what it is for. */
+.choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: var(--space-4);
-}
-
-/*
- * The home page is one grid. Wide screens: Today beside Countdowns, then the
- * week, the hours calendar and the time cards in a row, the year map, and
- * the trackers across the full width. Every cell sizes to its content, so
- * nothing scrolls inside a column.
- */
-.workspace {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-areas:
-    'today today countdowns'
-    'week hours time'
-    'activity activity activity'
-    'trackers trackers trackers';
-  align-items: start;
-  gap: var(--space-4);
-}
-
-.today {
-  grid-area: today;
-  display: grid;
-  height: 100%;
-}
-
-.countdowns {
-  grid-area: countdowns;
-  display: grid;
-  height: 100%;
-}
-
-.week {
-  grid-area: week;
-}
-
-.hours {
-  grid-area: hours;
-}
-
-.time {
-  grid-area: time;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.timePair {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.trackers {
-  grid-area: trackers;
-  min-width: 0;
-  margin-top: var(--space-3);
-}
-
-.panelHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.note {
-  flex: 1 1 18rem;
-  max-width: 34rem;
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--space-3);
 }
 
-.empty {
-  padding: var(--space-5);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-panel);
-  color: var(--ink-soft);
-}
-
-/* Medium screens: two columns. */
-@media (max-width: 62rem) {
-  .workspace {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      'today today'
-      'countdowns week'
-      'hours time'
-      'activity activity'
-      'trackers trackers';
-  }
-}
-
-/* Phones: one column, the trackers right after Today and Countdowns. */
-@media (max-width: 40rem) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'today'
-      'countdowns'
-      'trackers'
-      'week'
-      'hours'
-      'time'
-      'activity';
-  }
-
-  .trackers {
-    margin-top: 0;
-  }
-}
-
-/* The year at a glance, above the tabs. */
-.activityCard {
-  grid-area: activity;
-  min-width: 0;
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   padding: var(--space-5);
   border: 1px solid var(--panel-border, var(--line));
   border-radius: var(--radius-panel);
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass-filter, none);
-  box-shadow: var(--glass-edge, none);
   backdrop-filter: var(--glass-filter, none);
+  box-shadow: var(--glass-edge, none);
+  text-align: left;
+  cursor: pointer;
 }
 
-.activityTitle {
-  margin-bottom: var(--space-2);
-  color: var(--ink-soft);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
+.choice:hover {
+  border-color: var(--ink-soft);
+}
+
+.choice strong {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: 600;
-  letter-spacing: 0;
 }
 
-.todayTab {
-  display: flex;
-  flex-direction: column;
+.choice span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.welcomeMore {
+  margin-top: var(--space-5);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/*
+ * The Today page: what to do on the left (goals, to-dos, the log), the plan
+ * and the clock on the right. Charts of the past are on the Progress page.
+ */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-4);
+}
+
+.main,
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+@media (max-width: 62rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  }
 }
 
 .todayNudge {

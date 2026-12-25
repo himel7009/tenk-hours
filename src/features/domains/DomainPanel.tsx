@@ -215,8 +215,8 @@ export function DomainPanel({
 
       {skills.length === 0 ? (
         <p className={styles.empty}>
-          Nothing in this group. Add a skill or project, pick this group when editing an existing
-          one, or delete the group from Edit group.
+          Nothing in this group yet. Add a new skill or project here, or press Edit group to choose
+          from the ones you have.
         </p>
       ) : (
         open && (

@@ -148,12 +148,19 @@ What the app calls a group is a `Domain` in the code and the database (table
 found the separate step of adding one unnecessary. UI copy says "group";
 the type, table and storage keep the old name so nothing had to be migrated.
 
-- Groups are optional and are made only from the skill form's Group field
-  (`SkillFormDialog`): No group, an existing one, or New group with a name.
-  `joinDomain` reuses a group of the same name (ignoring case) and otherwise
-  makes one with a look of its own. Do not add a separate "Add group" step.
+- Groups are optional and there are two ways to make one. The skill form's
+  Group field (`SkillFormDialog`) offers No group, an existing one, or New
+  group with a name; `joinDomain` reuses a group of the same name (ignoring
+  case) and otherwise makes one with a look of its own. The New group button
+  on the Skills and Groups tabs (`DomainFormDialog`, since 2026-12-25: the
+  user wanted to start from "Football" and could not find how) names a group,
+  ticks existing skills and projects into it and adds new skills by name.
+  Edit group is the same form. Never make a group a required step.
+- `changeDomainSkills` moves skills in and out and creates the new ones with
+  the usual goal and target. The form passes only what was ticked or unticked,
+  so a change synced while it is open is kept.
 - The Groups tab (`/skills?tab=groups`, `?tab=domains` still works) shows only
-  once a group exists. `DomainFormDialog` only edits or deletes one.
+  once a group exists.
 - One group per skill, not several labels: with several, the same hour would
   count in more than one total.
 

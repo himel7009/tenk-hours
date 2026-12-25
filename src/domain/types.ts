@@ -146,6 +146,14 @@ export const CUE_MAX = 120;
 export const cleanCue = (text: string): string =>
   text.replace(/\s+/g, ' ').trim().slice(0, CUE_MAX);
 
+/** Longest name a skill, habit or project can have, as in the form and the column check. */
+export const SKILL_NAME_MAX = 40;
+
+/** A skill's name as it is stored: trimmed, single spaces, at most 40 characters. */
+export function cleanSkillName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim().slice(0, SKILL_NAME_MAX).trim();
+}
+
 export const DEFAULT_TARGET_HOURS = 10_000;
 export const DEFAULT_DAILY_GOAL_MINUTES = 60;
 export const DEFAULT_ICONS: Record<TrackerKind, string> = {

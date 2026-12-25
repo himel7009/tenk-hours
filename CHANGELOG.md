@@ -2,6 +2,10 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-25
+
+- **Start with the group.** A New group button on the Skills and Groups tabs lets you name a group such as Football, tick the skills and projects that belong in it, and type new ones (dribbling, shooting, free kick) to add them all at once. Edit group has the same list, so you can move skills in and out in one place. Groups are still optional.
+
 ## 2026-12-24
 
 - **Domains are now groups, and they are optional.** There is nothing to set up first: when you add or edit a skill or project, the Group choice lets you pick a group or name a new one, or leave it on No group. The Groups tab, with each group's total hours, streak and daily plan, appears once you have a group. Your existing domains are groups now, with the same skills, hours, streaks and routine.

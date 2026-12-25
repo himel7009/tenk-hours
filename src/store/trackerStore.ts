@@ -65,9 +65,12 @@ import {
 import { cleanDomainName, findDomainByName, type Domain, type DomainId } from '../domain/domains';
 import type { LibraryItem, LibraryItemId } from '../domain/library';
 import {
+  canJoinDomain,
   cleanCue,
+  cleanSkillName,
   DEFAULT_DAILY_GOAL_MINUTES,
   DEFAULT_ICONS,
+  DEFAULT_TARGET_HOURS,
   type TrackerKind,
 } from '../domain/types';
 import type {
@@ -205,6 +208,15 @@ interface TrackerActions {
    */
   joinDomain: (name: string, beside?: Look) => DomainId | null;
   updateDomain: (id: DomainId, input: DomainInput) => void;
+  /**
+   * Changes what is in a group: `join` moves skills in (out of any other group),
+   * `leave` takes them out, and each name in `create` becomes a new skill in it
+   * with the usual goal and target. Habits never join a group.
+   */
+  changeDomainSkills: (
+    id: DomainId,
+    change: { join?: readonly SkillId[]; leave?: readonly SkillId[]; create?: readonly string[] },
+  ) => void;
   /** Sets the weekdays a domain, or a tracker outside a domain, is planned for. */
   setRoutine: (target: { domainId: DomainId } | { skillId: SkillId }, days: Weekday[]) => void;
   /**
@@ -627,6 +639,47 @@ export const useTrackerStore = create<TrackerStore>()(
           ),
           sync: markPending(state.sync, 'pendingDomains', [id], 'upsert'),
         })),
+
+      changeDomainSkills: (id, { join = [], leave = [], create = [] }) => {
+        const joining = new Set(join);
+        const leaving = new Set(leave);
+        const moved = new Map<SkillId, DomainId | null>();
+        for (const skill of get().skills) {
+          if (joining.has(skill.id) && canJoinDomain(skill.kind) && skill.domainId !== id) {
+            moved.set(skill.id, id);
+          } else if (leaving.has(skill.id) && skill.domainId === id) {
+            moved.set(skill.id, null);
+          }
+        }
+        if (moved.size > 0) {
+          set((state) => ({
+            skills: state.skills.map((skill) => {
+              const domainId = moved.get(skill.id);
+              return domainId === undefined ? skill : { ...skill, domainId };
+            }),
+            sync: markPending(state.sync, 'pendingSkills', [...moved.keys()], 'upsert'),
+          }));
+        }
+
+        // New skills start on the days the group's skills already share.
+        const days = get().skills.find((skill) => skill.domainId === id)?.routineDays ?? [];
+        for (const raw of create) {
+          const name = cleanSkillName(raw);
+          if (name === '') continue;
+          // Read again each time, so no two of them get the same look.
+          const used = selectLookInUse(get());
+          get().addSkill('skill', {
+            name,
+            icon: suggestEmoji(name, used.icons, 'skill'),
+            color: pickColor(used.colors),
+            targetHours: DEFAULT_TARGET_HOURS,
+            dailyGoalMinutes: DEFAULT_DAILY_GOAL_MINUTES,
+            keepStreak: true,
+            routineDays: [...days],
+            domainId: id,
+          });
+        }
+      },
 
       changeDayPlan: (target, day, change) => {
         if ('domainId' in target) {

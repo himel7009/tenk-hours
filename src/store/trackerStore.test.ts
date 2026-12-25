@@ -71,6 +71,55 @@ describe('groups', () => {
     expect(store().joinDomain('   ')).toBeNull();
     expect(store().domains).toEqual([]);
   });
+
+  it('fills a group with chosen skills and new ones, each with its own look', () => {
+    const dribbling = newSkill();
+    // Signed in, with nothing waiting, so every change must be queued to sync.
+    useTrackerStore.setState({ sync: { ...initialSyncState, ownerId: 'user' } });
+    const football = store().joinDomain('Football')!;
+    store().changeDomainSkills(football, {
+      join: [dribbling],
+      create: [' Shooting ', '', 'Free kick'],
+    });
+
+    const { skills, sync } = store();
+    expect(skills.map((skill) => skill.name)).toEqual(['Drawing', 'Shooting', 'Free kick']);
+    expect(skills.every((skill) => skill.domainId === football)).toBe(true);
+    expect(new Set(skills.map((skill) => skill.icon)).size).toBe(3);
+    expect(new Set(skills.map((skill) => skill.color)).size).toBe(3);
+    for (const skill of skills) expect(sync.pendingSkills[skill.id]?.op).toBe('upsert');
+  });
+
+  it('moves a skill from one group to another, and out again', () => {
+    const skill = newSkill();
+    const first = store().joinDomain('Football')!;
+    const second = store().joinDomain('Fitness')!;
+    store().changeDomainSkills(first, { join: [skill] });
+    store().changeDomainSkills(second, { join: [skill] });
+    expect(store().skills[0]!.domainId).toBe(second);
+
+    // Leaving a group it is no longer in changes nothing.
+    store().changeDomainSkills(first, { leave: [skill] });
+    expect(store().skills[0]!.domainId).toBe(second);
+    store().changeDomainSkills(second, { leave: [skill] });
+    expect(store().skills[0]!.domainId).toBeNull();
+  });
+
+  it('starts new skills on the days the group already shares', () => {
+    const skill = newSkill();
+    store().setRoutine({ skillId: skill }, [1, 3]);
+    const group = store().joinDomain('Football')!;
+    store().changeDomainSkills(group, { join: [skill], create: ['Shooting'] });
+    expect(store().skills[1]!.routineDays).toEqual([1, 3]);
+  });
+
+  it('never puts a habit in a group', () => {
+    const habit = newSkill();
+    store().updateSkill(habit, { ...store().skills[0]!, kind: 'habit' });
+    const group = store().joinDomain('Football')!;
+    store().changeDomainSkills(group, { join: [habit] });
+    expect(store().skills[0]!.domainId).toBeNull();
+  });
 });
 
 describe('timer', () => {

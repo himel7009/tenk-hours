@@ -20,7 +20,7 @@ import styles from './TrackersPage.module.css';
 
 type DialogState =
   | { type: 'tracker'; kind: TrackerKind; domainId: DomainId | null }
-  | { type: 'domain'; domain: Domain }
+  | { type: 'domain'; domain?: Domain }
   | { type: 'bad' }
   | { type: 'pin' }
   | null;
@@ -28,10 +28,11 @@ type DialogState =
 type TabId = 'skills' | 'habits' | 'projects' | 'groups' | 'bad';
 
 const TAB_COPY: Record<TabId, { label: string; note: string; empty?: string; add?: string }> = {
-  // Shown only once there is a group; groups are made from the skill form.
+  // Shown only once there is a group; the first is made from the Skills tab.
   groups: {
     label: 'Groups',
-    note: 'Related skills and projects with their hours added up. To start another group, choose New group when you add or edit a skill.',
+    note: 'Related skills and projects with their hours added up.',
+    add: 'New group',
   },
   skills: {
     label: 'Skills',
@@ -149,16 +150,25 @@ export function TrackersPage() {
               {hasLock ? 'Lock now' : 'Lock with a PIN'}
             </Button>
           )}
-          {tab !== 'groups' && !(tab === 'bad' && locked) && (
-            <Button
-              variant="primary"
-              onClick={() =>
-                tab === 'bad' ? setDialog({ type: 'bad' }) : addTracker(TAB_KIND[tab])
-              }
-            >
-              {copy.add}
-            </Button>
-          )}
+          <div className={styles.headActions}>
+            {tab === 'skills' && (
+              <Button onClick={() => setDialog({ type: 'domain' })}>New group</Button>
+            )}
+            {!(tab === 'bad' && locked) && (
+              <Button
+                variant="primary"
+                onClick={() =>
+                  tab === 'bad'
+                    ? setDialog({ type: 'bad' })
+                    : tab === 'groups'
+                      ? setDialog({ type: 'domain' })
+                      : addTracker(TAB_KIND[tab])
+                }
+              >
+                {copy.add}
+              </Button>
+            )}
+          </div>
         </div>
 
         {tab === 'bad' ? (
@@ -202,7 +212,11 @@ export function TrackersPage() {
         />
       )}
       {dialog?.type === 'domain' && (
-        <DomainFormDialog domain={dialog.domain} onClose={() => setDialog(null)} />
+        <DomainFormDialog
+          domain={dialog.domain}
+          onCreated={() => setTab('groups')}
+          onClose={() => setDialog(null)}
+        />
       )}
       {dialog?.type === 'bad' && <BadHabitFormDialog onClose={() => setDialog(null)} />}
       {dialog?.type === 'pin' && <PinDialog mode="set" onClose={() => setDialog(null)} />}

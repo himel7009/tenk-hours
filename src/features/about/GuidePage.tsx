@@ -42,7 +42,7 @@ const USE_CASES: UseCase[] = [
     what: 'Give related skills and projects the same group and their hours are added up. A group keeps its streak as long as one of its skills keeps up.',
     example:
       'The group "AI" holds Machine learning, Deep learning and the project "Image classifier", with 140 hours across all three.',
-    where: 'The Group choice when you add or edit a skill',
+    where: 'Skills & habits, New group, or the Group choice when you add or edit a skill',
   },
   {
     title: 'Plan a weekly routine',

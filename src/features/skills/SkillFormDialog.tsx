@@ -10,6 +10,7 @@ import { DOMAIN_NAME_MAX, type DomainId } from '../../domain/domains';
 import {
   DEFAULT_DAILY_GOAL_MINUTES,
   DEFAULT_TARGET_HOURS,
+  SKILL_NAME_MAX,
   canJoinDomain,
   hasDailyGoal,
   type Skill,
@@ -184,7 +185,7 @@ export function SkillFormDialog(props: SkillFormDialogProps) {
             <Input
               id={id}
               type="text"
-              maxLength={40}
+              maxLength={SKILL_NAME_MAX}
               placeholder={placeholder}
               autoFocus
               value={name}

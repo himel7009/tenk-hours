@@ -4,6 +4,7 @@ Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
 ## 2026-12-26
 
+- **The routine is easier to read.** View on the Your week card now opens on today, with one roomy line for each thing you planned. Tap another day to see it. Whole week shows everything once with a mark on each of its days, so you can see the week without reading seven small lists. The days no longer scroll on their own, and Close stays in reach.
 - **Each skill, habit and project has its own to-do list.** Its page now lists every open to-do for it: what is on today, and what comes back on its next routine day. Add, tick off, edit or star them there. They are the same to-dos as on Today, so a change in one place shows in the other.
 - **To-dos follow a changed routine.** A to-do added on a skill's day off waits for that skill's next routine day, and moves by itself if you change the routine or skip a day.
 

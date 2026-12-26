@@ -246,5 +246,16 @@ describe('buildRoutineView', () => {
     expect(sunday.goalMinutes).toBe(90);
     expect(view.days[2]?.goalMinutes).toBe(180);
     expect(view.days[1]?.groups).toEqual([]);
+    // The whole week lists each once, with its days.
+    expect(view.week.map((g) => g.items.map((i) => [i.id, i.days]))).toEqual([
+      [
+        ['ml', [0, 2]],
+        ['dl', [2]],
+      ],
+      [
+        ['run', [0, 1, 2, 3, 4, 5, 6]],
+        ['app', [0]],
+      ],
+    ]);
   });
 });

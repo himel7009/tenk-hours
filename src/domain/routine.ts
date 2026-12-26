@@ -345,6 +345,8 @@ export interface RoutineViewItem extends Look {
   kind: 'skill' | 'habit' | 'project';
   /** Its daily goal, when it has one that day. */
   goalMinutes: number | null;
+  /** The weekdays it is planned for, all seven for an every-day tracker. */
+  days: Weekday[];
 }
 
 export interface RoutineViewGroup {
@@ -358,6 +360,8 @@ export interface RoutineView {
   everyDay: RoutineViewGroup[];
   /** The rest, by weekday, Sunday first, with that day's goals added up (every-day ones included). */
   days: { weekday: Weekday; groups: RoutineViewGroup[]; goalMinutes: number }[];
+  /** Every tracker once, for the whole week on one page. */
+  week: RoutineViewGroup[];
 }
 
 /**
@@ -388,6 +392,7 @@ export function buildRoutineView(
     ...pick(t),
     kind: t.kind,
     goalMinutes: t.goalMinutes,
+    days: t.routineDays.length === 0 ? [...WEEKDAYS] : [...t.routineDays],
   });
   const sum = (list: typeof trackers) => list.reduce((total, t) => total + (t.goalMinutes ?? 0), 0);
   const daily = trackers.filter((t) => t.routineDays.length === 0);
@@ -398,5 +403,6 @@ export function buildRoutineView(
       const on = rest.filter((t) => t.routineDays.includes(weekday));
       return { weekday, groups: group(on), goalMinutes: sum(on) + sum(daily) };
     }),
+    week: group(trackers),
   };
 }

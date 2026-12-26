@@ -17,6 +17,7 @@ import { useToday } from '../progress/useNow';
 import { useSkillProgress, useSkillSessions } from '../progress/useProgress';
 import { LogTimeForm } from '../sessions/LogTimeForm';
 import { SessionList } from '../sessions/SessionList';
+import { SkillTodos } from '../todos/SkillTodos';
 import { TimerPanel } from '../timer/TimerPanel';
 import { CueLine } from './CueLine';
 import { SkillFormDialog } from './SkillFormDialog';
@@ -150,6 +151,8 @@ function SkillDetail({ skill }: { skill: Skill }) {
               />
             )}
           </section>
+
+          <SkillTodos skillId={skill.id} />
 
           <section className={styles.panel} aria-label="Timer">
             <TimerPanel skill={skill} />

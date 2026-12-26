@@ -6,9 +6,16 @@ import { shortDay } from './todoPlace';
 import styles from './TodoList.module.css';
 
 /** Day by day: what got done, and what was planned but moved on. */
-export function TodoHistoryDialog({ onClose }: { onClose: () => void }) {
+export function TodoHistoryDialog({
+  onClose,
+  initialTarget = '',
+}: {
+  onClose: () => void;
+  /** The place to open on; everything when left out. */
+  initialTarget?: string;
+}) {
   const targets = useTodoTargets();
-  const [targetKey, setTargetKey] = useState('');
+  const [targetKey, setTargetKey] = useState(initialTarget);
   const history = useTodoHistory(targetKey || undefined, 60);
   const done = history.reduce((sum, day) => sum + day.done.length, 0);
   const moved = history.reduce((sum, day) => sum + day.movedOn.length, 0);

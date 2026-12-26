@@ -56,7 +56,7 @@ const USE_CASES: UseCase[] = [
     what: 'Add to-dos to a skill, habit, project or General, with an optional deadline and a link. Unfinished ones move to the next routine day by themselves.',
     example:
       '"Submit lab report 3" under Physics, due Thursday, with a link to the course page. Tenk shows "2 days left" until it is ticked off.',
-    where: 'Today, the To-do list',
+    where: 'Today, the To-do list, or the page of the skill, habit or project',
   },
   {
     title: 'Pick what to do first',

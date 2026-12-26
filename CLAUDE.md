@@ -294,8 +294,8 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
 - The edit dialog has no Day field (since 2026-11-29): someone extending a
   deadline set the day instead, and the to-do vanished into the future
   while still blocking its skill. Saving keeps the first day, moves a
-  to-do with a new place to today, and brings one left in the future back
-  to today.
+  to-do with a new place to today, and brings a General one left in the
+  future back to today.
 - An optional `url` (column `url`, '' for none) links a video or page.
   `cleanTodoUrl` adds https:// when missing and turns away anything else;
   the store, sync and backups keep only `isWebUrl` links. It renders as a
@@ -309,8 +309,17 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   deadline, today, soon, later, none). Sections fold (`tenk.todoFolded`,
   per browser) and the view is `tenk.todoView`. Searching opens every
   section and also lists matching open to-dos waiting for a later routine
-  day ("On a later routine day", with that day); this is the only place
-  `upcoming` is shown, so it is a way to find a to-do, not a Coming up list.
+  day ("On a later routine day", with that day); this is the only place on
+  Today where `upcoming` is shown, so it is a way to find a to-do, not a Coming up list.
+- Each tracker's page has its own list (`SkillTodos`, `buildPlaceTodos`, since
+  2026-12-26 at the user's ask): the same to-dos as Today, plus those waiting
+  for a later routine day, headed by that day, then the done ones. Here
+  `upcoming` ones are meant to be seen; Today still shows today only. Adding
+  here on a day off stores the next routine day (`defaultTodoDay`), while the
+  form on Today always means today. `TodoAddForm` and `TodoItem` are shared.
+- An open to-do of a tracker stored for a future day shows on the next routine
+  day counted from today, not on the stored one, so it moves when the routine
+  or a single day changes. General ones keep their stored day.
 - The history (`buildTodoHistory`) reads `doneAt` and those planned days: what
   was done each day and what was planned but moved on. Done to-dos are kept,
   not cleared. A to-do whose domain or skill is deleted becomes General.

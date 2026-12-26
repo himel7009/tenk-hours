@@ -158,9 +158,12 @@ export function targetOf(
   return GENERAL;
 }
 
+/** How far ahead to look for a planned day, past any run of skipped ones. */
+const LOOK_AHEAD_DAYS = 60;
+
 /** The first day on or after `from` that the routine plans for. */
 export function nextPlannedDay(routine: Routine, from: DayKey): DayKey {
-  for (let step = 0; step < 7; step += 1) {
+  for (let step = 0; step < LOOK_AHEAD_DAYS; step += 1) {
     const day = addDays(from, step);
     if (isPlannedOn(routine, day)) return day;
   }
@@ -215,7 +218,9 @@ export function planTodo(todo: Todo, context: TodoContext, today: DayKey): Plann
   const doneDay = todo.done && todo.doneAt !== null ? toDayKey(new Date(todo.doneAt)) : null;
   const due = todo.done
     ? (doneDay ?? todo.day)
-    : todo.day >= today
+    : // Waiting for a routine day (written down on a day off): that day is worked
+      // out afresh, so a changed routine moves it. General keeps its day.
+      todo.day === today || (todo.day > today && target === GENERAL)
       ? todo.day
       : nextPlannedDay(target.routine, today);
   // Every working day between the plan and the day it shows on (or was done) was missed.
@@ -293,6 +298,13 @@ export function overdueBlocks(items: readonly PlannedTodo[]): Map<string, Planne
   return blocks;
 }
 
+/** Least time to the deadline first, none last, ties in the order added. */
+const byPressing = (a: PlannedTodo, b: PlannedTodo): number => {
+  const left = a.daysLeft ?? Infinity;
+  const right = b.daysLeft ?? Infinity;
+  return left === right ? a.todo.createdAt - b.todo.createdAt : left < right ? -1 : 1;
+};
+
 export function buildTodoBoard(
   todos: readonly Todo[],
   context: TodoContext,
@@ -304,12 +316,7 @@ export function buildTodoBoard(
   // never pulls a to-do onto a day off its routine; the user wants today to
   // match the routine exactly. Nearest deadline first; equal ones (and those
   // without) stay in the order they were added.
-  const dueNow = planned
-    .filter((p) => !p.todo.done && p.due <= today)
-    .sort(
-      (a, b) =>
-        (a.daysLeft ?? Infinity) - (b.daysLeft ?? Infinity) || a.todo.createdAt - b.todo.createdAt,
-    );
+  const dueNow = planned.filter((p) => !p.todo.done && p.due <= today).sort(byPressing);
   const groups = new Map<string, { target: TodoTarget; items: PlannedTodo[] }>();
   for (const item of dueNow) {
     const group = groups.get(item.target.key) ?? { target: item.target, items: [] };
@@ -330,6 +337,40 @@ export function buildTodoBoard(
       .filter((p) => p.doneDay === today)
       .sort((a, b) => (b.todo.doneAt ?? 0) - (a.todo.doneAt ?? 0)),
     openToday: dueNow.length,
+  };
+}
+
+export interface PlaceTodos {
+  target: TodoTarget;
+  /** Open ones by the day the routine brings them, soonest first. */
+  open: { day: DayKey; items: PlannedTodo[] }[];
+  openCount: number;
+  /** Done ones, latest first. */
+  done: PlannedTodo[];
+}
+
+/**
+ * Every to-do of one skill, habit or project, for its own page: the same
+ * to-dos as today's list, plus those waiting for a later routine day.
+ */
+export function buildPlaceTodos(
+  todos: readonly Todo[],
+  context: TodoContext,
+  today: DayKey,
+  targetKey: string,
+): PlaceTodos {
+  const planned = todos
+    .map((todo) => planTodo(todo, context, today))
+    .filter((p) => p.target.key === targetKey);
+  const open = planned.filter((p) => !p.todo.done).sort(byPressing);
+  const days = [...new Set(open.map((p) => p.due))].sort();
+  return {
+    target: todoTargets(context).find((target) => target.key === targetKey) ?? GENERAL,
+    open: days.map((day) => ({ day, items: open.filter((p) => p.due === day) })),
+    openCount: open.length,
+    done: planned
+      .filter((p) => p.todo.done)
+      .sort((a, b) => (b.todo.doneAt ?? 0) - (a.todo.doneAt ?? 0)),
   };
 }
 

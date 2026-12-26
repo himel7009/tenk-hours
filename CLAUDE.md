@@ -115,8 +115,11 @@ migration plan.
   (`setWeekday`). Start over edits a blank draft (no days means none picked
   yet) and saves it all at once; anything left without days becomes every
   day. It opens as a wide dialog (`Dialog` `size="wide"`). View routine
-  (`RoutineView`, `buildRoutineView`) shows the weekly routine read-only by
-  day and domain, without day changes. `domains.routine_days`, `added_days` and `skipped_days` are
+  (`RoutineView`, `buildRoutineView`) shows the weekly routine read-only,
+  without day changes: one day in full, today first, or the whole week as one
+  row per tracker (`tenk.routineView`, per browser). Until 2026-12-26 it was
+  seven small cards that each scrolled, which the user found tight; nothing
+  in it should scroll on its own. `domains.routine_days`, `added_days` and `skipped_days` are
   kept in the table but no longer read; `domainPlan` stands in for a domain
   where old to-dos still point at one.
 - Streaks are per tracker, never app-wide. A day counts only when that

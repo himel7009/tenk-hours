@@ -7,13 +7,21 @@ interface DialogProps {
   children: ReactNode;
   /** `wide` for grids and tables that need the room. */
   size?: 'normal' | 'wide';
+  /** `top` keeps it still when its content changes height, as with tabs. */
+  align?: 'center' | 'top';
 }
 
 /**
  * Modal built on the native <dialog>, which handles focus trapping, Escape and
  * the backdrop. Mount it to open it; unmount it (via onClose) to close it.
  */
-export function Dialog({ title, onClose, children, size = 'normal' }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  children,
+  size = 'normal',
+  align = 'center',
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -28,6 +36,7 @@ export function Dialog({ title, onClose, children, size = 'normal' }: DialogProp
       ref={ref}
       className={styles.dialog}
       data-size={size}
+      data-align={align}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

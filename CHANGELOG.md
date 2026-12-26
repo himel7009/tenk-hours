@@ -2,6 +2,11 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-26
+
+- **Each skill, habit and project has its own to-do list.** Its page now lists every open to-do for it: what is on today, and what comes back on its next routine day. Add, tick off, edit or star them there. They are the same to-dos as on Today, so a change in one place shows in the other.
+- **To-dos follow a changed routine.** A to-do added on a skill's day off waits for that skill's next routine day, and moves by itself if you change the routine or skip a day.
+
 ## 2026-12-25
 
 - **Start with the group.** A New group button on the Skills and Groups tabs lets you name a group such as Football, tick the skills and projects that belong in it, and type new ones (dribbling, shooting, free kick) to add them all at once. Edit group has the same list, so you can move skills in and out in one place. Groups are still optional.

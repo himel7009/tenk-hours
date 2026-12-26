@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import {
   buildTodoBoard,
   buildTodoHistory,
+  buildPlaceTodos,
   todoTargets,
+  type PlaceTodos,
   type TodoBoard,
   type TodoContext,
   type TodoHistoryDay,
@@ -24,6 +26,17 @@ export function useTodoBoard(): TodoBoard {
   const context = useTodoContext();
   const today = useToday();
   return useMemo(() => buildTodoBoard(todos, context, today), [todos, context, today]);
+}
+
+/** Every to-do of one place, by the day the routine brings it. */
+export function usePlaceTodos(targetKey: string): PlaceTodos {
+  const todos = useTrackerStore((state) => state.todos);
+  const context = useTodoContext();
+  const today = useToday();
+  return useMemo(
+    () => buildPlaceTodos(todos, context, today, targetKey),
+    [todos, context, today, targetKey],
+  );
 }
 
 export function useTodoHistory(targetKey: string | undefined, days = 30): TodoHistoryDay[] {

@@ -24,7 +24,7 @@ Today's goals, each with a Start button, then your to-dos and what you worked on
 
 ### Skill page
 
-The 10,000-hour grid, today's goal, a countdown timer, manual logging, streaks, pace and a projected finish date.
+The 10,000-hour grid, today's goal, a countdown timer, its own to-dos, manual logging, streaks, pace and a projected finish date.
 
 ![Skill page](docs/screenshots/skill-detail.png)
 
@@ -69,7 +69,7 @@ How a week or month went, against the one before, with a day-by-day chart and a 
 - **⏳ Countdowns**: Days to count down to, such as an exam or a thesis defence, nearest first, with the days left in big figures.
 - **🗓️ Hours calendar**: A month calendar where each day glows brighter the more hours you put in across everything (fixed two-hour steps, 10h+ glows), or shows an emoji per step, with the month's total and your best day.
 - **💸 Money**: Budgets per section (personal, meal, fund, your own), expenses written as "130 bus", money moved between sections, what is left and a fair daily amount, a report by day, week or month with spending by kind, debts you owe or are owed with deadlines and part payments, and import from a monthly expense sheet.
-- **☀️ Today and to-dos**: The Today page has to-dos grouped by skill (an unfinished one moves on to that skill's next working day, with a history of what got done, and a search, place filter, deadline grouping and folding groups for long days), under the goals planned for today, each with a Start button.
+- **☀️ Today and to-dos**: The Today page has to-dos grouped by skill (an unfinished one moves on to that skill's next working day, with a history of what got done, and a search, place filter, deadline grouping and folding groups for long days), under the goals planned for today, each with a Start button. The page of each skill, habit and project lists its own to-dos too, today's and those waiting for its next routine day.
 - **🗓 Weekly routine**: Plan which days you work on each skill, habit and project (or a whole group at once), so you can go deep on a few things a day instead of a little of everything. Days off never break a streak. Change a single day without touching the routine: add something to today, or skip something, and the streak is kept.
 - **🔥 Optional streaks**: Keep a streak on what you do every day and switch it off where it only adds pressure. Projects can keep one too.
 - **📊 Weekly and monthly report**: Total time against the same point last week or month, daily average, days you showed up, goals reached, a day-by-day chart, a trend of recent weeks or months, and a breakdown by skill, project and group, and where each book and course stands.

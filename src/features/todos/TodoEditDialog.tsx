@@ -50,12 +50,13 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
     const target = targets.find((t) => t.key === targetKey) ?? GENERAL;
     // There is no day to pick: to-dos live on today's list and move on by the
     // routine. A new place starts it afresh today; otherwise its first day is
-    // kept (the history reads it), except one left in the future by the old
-    // Day field, which comes back to today so it cannot go missing.
+    // kept (the history reads it), except a General one left in the future by
+    // the old Day field, which comes back to today so it cannot go missing.
+    // One of a skill waits for its next routine day, which planTodo works out.
     const moved = targetKey !== item.target.key;
     const day = item.todo.done
       ? item.todo.day
-      : moved || item.todo.day > today
+      : moved || (item.target === GENERAL && item.todo.day > today)
         ? today
         : item.todo.day;
     updateTodo(item.todo.id, {

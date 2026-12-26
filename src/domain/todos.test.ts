@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildPlaceTodos,
   buildTodoBoard,
   cleanTodoUrl,
   linkSite,
@@ -476,5 +477,53 @@ describe('grouped by place', () => {
       'general, soon',
       'general, none',
     ]);
+  });
+});
+
+describe("one place's to-dos", () => {
+  const cp = { domainId: null, skillId: 'cp' };
+  const withDays = (routineDays: TodoContext['skills'][number]['routineDays'], more = {}) => ({
+    ...context,
+    skills: context.skills.map((s) => (s.id === 'cp' ? { ...s, routineDays, ...more } : s)),
+  });
+
+  it('lists its own open ones by day and its done ones latest first', () => {
+    const list = buildPlaceTodos(
+      [
+        todo('2026-11-17', { ...cp, title: 'today' }),
+        todo('2026-11-16', { ...cp, title: 'waiting' }),
+        todo('2026-11-16', { ...cp, title: 'pressing', deadline: '2026-11-19' }),
+        todo('2026-11-16', { ...cp, title: 'first', done: true, doneAt: at('2026-11-12') }),
+        todo('2026-11-16', { ...cp, title: 'last', done: true, doneAt: at('2026-11-16') }),
+        todo('2026-11-16', { domainId: null, skillId: 'os', title: 'other' }),
+      ],
+      context,
+      '2026-11-17',
+      'skill:cp',
+    );
+    expect(list.target.name).toBe('Competitive programming');
+    expect(list.open.map((g) => [g.day, g.items.map((p) => p.todo.title)])).toEqual([
+      ['2026-11-17', ['today']],
+      ['2026-11-19', ['pressing', 'waiting']],
+    ]);
+    expect(list.openCount).toBe(3);
+    expect(list.done.map((p) => p.todo.title)).toEqual(['last', 'first']);
+  });
+
+  it('moves a waiting to-do when the routine changes', () => {
+    // Written down on Tuesday 17 for Thursday 19.
+    const waiting = todo('2026-11-19', cp);
+    const due = (routine: TodoContext) => planTodo(waiting, routine, '2026-11-17').due;
+    expect(due(context)).toBe('2026-11-19');
+    expect(due(withDays([5]))).toBe('2026-11-20');
+    expect(due(withDays([3]))).toBe('2026-11-18');
+    expect(due(withDays([]))).toBe('2026-11-17');
+    expect(due(withDays([1, 4], { skippedDays: ['2026-11-19'] }))).toBe('2026-11-23');
+    expect(due(withDays([1, 4], { addedDays: ['2026-11-17'] }))).toBe('2026-11-17');
+  });
+
+  it('looks past a skipped day that is the only one in the week', () => {
+    const weekly = withDays([1], { skippedDays: ['2026-11-16'] });
+    expect(planTodo(todo('2026-11-09', cp), weekly, '2026-11-16').due).toBe('2026-11-23');
   });
 });

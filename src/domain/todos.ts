@@ -279,25 +279,6 @@ export function unplannedToday(
   );
 }
 
-/**
- * Places that may not take a new to-do: a skill, habit, project or domain
- * with an open to-do whose deadline has passed. Each maps to that to-do
- * (the most overdue one); it unblocks once it is done or deleted. General
- * is never blocked. Pass every open to-do (today's and the ones waiting for
- * their next routine day), since an overdue one may be off today's routine.
- */
-export function overdueBlocks(items: readonly PlannedTodo[]): Map<string, PlannedTodo> {
-  const blocks = new Map<string, PlannedTodo>();
-  for (const item of items) {
-    if (item.todo.done || item.target === GENERAL || item.daysLeft === null || item.daysLeft >= 0) {
-      continue;
-    }
-    const current = blocks.get(item.target.key);
-    if (!current || (current.daysLeft ?? 0) > item.daysLeft) blocks.set(item.target.key, item);
-  }
-  return blocks;
-}
-
 /** Least time to the deadline first, none last, ties in the order added. */
 const byPressing = (a: PlannedTodo, b: PlannedTodo): number => {
   const left = a.daysLeft ?? Infinity;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../components/Button';
-import { defaultTodoDay, overdueBlocks, type PlannedTodo } from '../../domain/todos';
+import { defaultTodoDay, type PlannedTodo } from '../../domain/todos';
 import { useToday } from '../progress/useNow';
 import { usePlaceTodos } from '../progress/useTodos';
 import { TodoAddForm } from './TodoAddForm';
@@ -23,7 +23,6 @@ export function SkillTodos({ skillId }: { skillId: string }) {
   const [editing, setEditing] = useState<PlannedTodo | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [history, setHistory] = useState(false);
-  const blocker = overdueBlocks(open.flatMap((group) => group.items)).get(target.key);
 
   return (
     <section className={styles.card} aria-labelledby="skill-todo-title">
@@ -37,12 +36,7 @@ export function SkillTodos({ skillId }: { skillId: string }) {
         </Button>
       </div>
 
-      <TodoAddForm
-        target={target}
-        day={defaultTodoDay(target, today)}
-        blocker={blocker}
-        onOpenBlocker={setEditing}
-      />
+      <TodoAddForm target={target} day={defaultTodoDay(target, today)} />
 
       {openCount === 0 ? (
         <p className={styles.empty}>

@@ -12,7 +12,6 @@ import {
   nextPlannedDay,
   planTodo,
   unplannedToday,
-  overdueBlocks,
   targetKindName,
   targetOf,
   groupTodoTargets,
@@ -273,15 +272,12 @@ describe('deadlines', () => {
     expect(board.upcoming.map((i) => i.todo.title)).toEqual(['pressing']);
   });
 
-  it('keeps an overdue to-do to its routine days, yet it still blocks its place', () => {
+  it('keeps an overdue to-do to its routine days', () => {
     // Competitive programming is on Mondays and Thursdays; 2026-11-17 is a Tuesday.
     const late = todo('2026-11-16', { domainId: null, skillId: 'cp', deadline: '2026-11-16' });
     const tuesday = buildTodoBoard([late], context, '2026-11-17');
     expect(tuesday.todayItems).toEqual([]);
     expect(tuesday.upcoming[0]?.due).toBe('2026-11-19');
-    expect([...overdueBlocks([...tuesday.todayItems, ...tuesday.upcoming]).keys()]).toEqual([
-      'skill:cp',
-    ]);
     const thursday = buildTodoBoard([late], context, '2026-11-19');
     expect(thursday.todayItems.map((i) => i.todo.id)).toEqual([late.id]);
   });
@@ -408,48 +404,6 @@ describe("today's order", () => {
       'none 1',
       'none 2',
     ]);
-  });
-});
-
-describe('overdue blocks', () => {
-  it('blocks a place while one of its to-dos is past its deadline', () => {
-    const thesis = { domainId: null, skillId: 'thesis' };
-    const general = { domainId: null, skillId: null };
-    const board = buildTodoBoard(
-      [
-        todo('2026-11-10', { ...thesis, title: 'late', deadline: '2026-11-14' }),
-        todo('2026-11-10', { ...thesis, title: 'later', deadline: '2026-11-12' }),
-        todo('2026-11-10', {
-          domainId: null,
-          skillId: 'cp',
-          title: 'due today',
-          deadline: '2026-11-16',
-        }),
-        todo('2026-11-10', { ...general, title: 'general late', deadline: '2026-11-11' }),
-      ],
-      context,
-      '2026-11-16',
-    );
-    const blocks = overdueBlocks(board.todayItems);
-    expect([...blocks.keys()]).toEqual(['skill:thesis']);
-    expect(blocks.get('skill:thesis')?.todo.title).toBe('later');
-  });
-
-  it('lifts once the overdue to-do is done', () => {
-    const done = buildTodoBoard(
-      [
-        todo('2026-11-10', {
-          domainId: null,
-          skillId: 'thesis',
-          deadline: '2026-11-12',
-          done: true,
-          doneAt: at('2026-11-16'),
-        }),
-      ],
-      context,
-      '2026-11-16',
-    );
-    expect(overdueBlocks(done.todayItems).size).toBe(0);
   });
 });
 

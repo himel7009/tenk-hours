@@ -2,13 +2,7 @@ import { useId, useState, type FormEvent, type ReactNode, type RefObject } from 
 import { Button } from '../../components/Button';
 import { LinkIcon } from '../../components/LinkIcon';
 import { daysBetween, type DayKey } from '../../domain/dates';
-import {
-  cleanTodoUrl,
-  GENERAL,
-  TODO_TITLE_MAX,
-  type PlannedTodo,
-  type TodoTarget,
-} from '../../domain/todos';
+import { cleanTodoUrl, GENERAL, TODO_TITLE_MAX, type TodoTarget } from '../../domain/todos';
 import { useTrackerStore } from '../../store/trackerStore';
 import { useToday } from '../progress/useNow';
 import { DeadlinePicker } from './DeadlinePicker';
@@ -26,17 +20,12 @@ function daysFromNow(deadline: DayKey, from: DayKey): string {
 export function TodoAddForm({
   target,
   day,
-  blocker,
-  onOpenBlocker,
   picker,
   inputRef,
 }: {
   target: TodoTarget;
   /** The day it is for: today, or the place's next routine day. */
   day: DayKey;
-  /** An overdue to-do of this place, which takes no new one until it is cleared. */
-  blocker?: PlannedTodo;
-  onOpenBlocker: (item: PlannedTodo) => void;
   /** Chooses the place. Left out where the page already says which it is. */
   picker?: ReactNode;
   inputRef?: RefObject<HTMLInputElement | null>;
@@ -59,7 +48,6 @@ export function TodoAddForm({
       setLinkError(true);
       return;
     }
-    if (blocker) return;
     if (addTodo(draft, { ...placeOf(target), day }, { deadline: due, url })) {
       setDraft('');
       setDeadline(null);
@@ -135,35 +123,21 @@ export function TodoAddForm({
             <LinkIcon /> Link
           </Button>
         )}
-        <Button type="submit" size="sm" disabled={draft.trim() === '' || Boolean(blocker)}>
+        <Button type="submit" size="sm" disabled={draft.trim() === ''}>
           Add
         </Button>
       </div>
-      {blocker ? (
-        <p className={styles.blocked} role="status">
-          {target.name} has an overdue to-do, “{blocker.todo.title}”. Tick it off, delete it or give
-          it a later deadline before adding another here.{' '}
-          <button
-            type="button"
-            className={styles.blockedOpen}
-            onClick={() => onOpenBlocker(blocker)}
-          >
-            Open it
-          </button>
-        </p>
-      ) : (
-        <p className={styles.addHint}>
-          {day === today ? 'For today' : `For ${shortDay(day)}, its next routine day`}
-          {!picker || target === GENERAL ? '' : `, under ${target.name}`}
-          {deadline === null
-            ? ', no deadline'
-            : `, due ${shortDay(deadline)} (${daysFromNow(deadline, day)})`}
-          .{' '}
-          {day === today
-            ? 'Not done today, it comes back on its next routine day until you tick it off.'
-            : 'Change the routine and it moves with it.'}
-        </p>
-      )}
+      <p className={styles.addHint}>
+        {day === today ? 'For today' : `For ${shortDay(day)}, its next routine day`}
+        {!picker || target === GENERAL ? '' : `, under ${target.name}`}
+        {deadline === null
+          ? ', no deadline'
+          : `, due ${shortDay(deadline)} (${daysFromNow(deadline, day)})`}
+        .{' '}
+        {day === today
+          ? 'Not done today, it comes back on its next routine day until you tick it off.'
+          : 'Change the routine and it moves with it.'}
+      </p>
     </form>
   );
 }

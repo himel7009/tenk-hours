@@ -4,7 +4,6 @@ import { Dialog } from '../../components/Dialog';
 import { Field, Input, Select } from '../../components/Field';
 import {
   GENERAL,
-  overdueBlocks,
   groupTodoTargets,
   targetKindName,
   cleanTodoUrl,
@@ -17,7 +16,7 @@ import { useToday } from '../progress/useNow';
 import { DeadlinePicker } from './DeadlinePicker';
 import { useToastStore } from '../../store/toastStore';
 import { useTrackerStore } from '../../store/trackerStore';
-import { useTodoBoard, useTodoTargets } from '../progress/useTodos';
+import { useTodoTargets } from '../progress/useTodos';
 import formStyles from '../skills/SkillFormDialog.module.css';
 import { placeOf } from './todoPlace';
 
@@ -34,10 +33,6 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
   const [deadline, setDeadline] = useState<DayKey | null>(item.todo.deadline ?? null);
   const [link, setLink] = useState(item.todo.url ?? '');
   const [linkError, setLinkError] = useState(false);
-  // Moving it to another place is held back while that place has an overdue to-do.
-  const board = useTodoBoard();
-  const blocks = overdueBlocks([...board.todayItems, ...board.upcoming]);
-  const blocker = targetKey === item.target.key ? undefined : blocks.get(targetKey);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -46,7 +41,6 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
       setLinkError(true);
       return;
     }
-    if (blocker) return;
     const target = targets.find((t) => t.key === targetKey) ?? GENERAL;
     // There is no day to pick: to-dos live on today's list and move on by the
     // routine. A new place starts it afresh today; otherwise its first day is
@@ -85,14 +79,7 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
           )}
         </Field>
         <div className={formStyles.numbers}>
-          <Field
-            label="Belongs to"
-            hint={
-              blocker
-                ? `It has an overdue to-do, “${blocker.todo.title}”. Tick it off or delete it first.`
-                : undefined
-            }
-          >
+          <Field label="Belongs to">
             {(id) => (
               <Select
                 id={id}
@@ -108,9 +95,6 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
                       <option key={target.key} value={target.key}>
                         {target.icon} {target.name}
                         {group.offRoutine ? ` (${targetKindName(target).toLowerCase()})` : ''}
-                        {target.key !== item.target.key && blocks.has(target.key)
-                          ? ', overdue to-do'
-                          : ''}
                       </option>
                     ))}
                   </optgroup>
@@ -172,16 +156,7 @@ export function TodoEditDialog({ item, onClose }: { item: PlannedTodo; onClose: 
           >
             Delete
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={title.trim() === '' || Boolean(blocker)}
-            title={
-              blocker
-                ? `That place has an overdue to-do, “${blocker.todo.title}”. Clear it first.`
-                : undefined
-            }
-          >
+          <Button type="submit" variant="primary" disabled={title.trim() === ''}>
             Save changes
           </Button>
         </div>

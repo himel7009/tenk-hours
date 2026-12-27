@@ -286,19 +286,14 @@ tracker (`skillId`) or neither (General), never both, and is planned for a
   routine: today's list is exactly what the routine brings to today
   (`due <= today`). Until 2026-11-27 an overdue to-do showed every day;
   the user found off-routine skills on the list confusing.
-- A place with an open to-do past its deadline takes no new to-do until
-  that one is ticked off or deleted (`overdueBlocks`, from `todayItems` and
-  `upcoming`, since an overdue to-do may be off today's routine; deadline
-  today is not past). The add form turns Add off and says why,
-  the picker marks it "overdue to-do", and the edit dialog will not move a
-  to-do into it. General is never blocked. Enforced in the UI only. The
-  message has an "Open it" button for the blocking to-do, since it may be
-  off today's list.
+- An overdue to-do never stops a new one from being added to its place, or
+  another from being moved there. Until 2026-12-27 it did, until it was
+  ticked off or deleted; the user asked for that rule to go. Do not bring it
+  back.
 - The edit dialog has no Day field (since 2026-11-29): someone extending a
-  deadline set the day instead, and the to-do vanished into the future
-  while still blocking its skill. Saving keeps the first day, moves a
-  to-do with a new place to today, and brings a General one left in the
-  future back to today.
+  deadline set the day instead, and the to-do vanished into the future.
+  Saving keeps the first day, moves a to-do with a new place to today, and
+  brings a General one left in the future back to today.
 - An optional `url` (column `url`, '' for none) links a video or page.
   `cleanTodoUrl` adds https:// when missing and turns away anything else;
   the store, sync and backups keep only `isWebUrl` links. It renders as a

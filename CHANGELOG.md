@@ -2,6 +2,10 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2026-12-27
+
+- **An overdue to-do no longer stops you adding new ones.** You can add a to-do to any skill, habit or project, or move one there, even when something in it is past its deadline. Overdue to-dos still show in red and stay on the list until you tick them off.
+
 ## 2026-12-26
 
 - **The routine is easier to read.** View on the Your week card now opens on today, with one roomy line for each thing you planned. Tap another day to see it. Whole week shows everything once with a mark on each of its days, so you can see the week without reading seven small lists. The days no longer scroll on their own, and Close stays in reach.

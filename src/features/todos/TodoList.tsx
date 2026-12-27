@@ -5,7 +5,6 @@ import {
   GENERAL,
   groupTodoTargets,
   isFocus,
-  overdueBlocks,
   targetKindName,
   unplannedToday,
   type PlannedTodo,
@@ -46,8 +45,6 @@ export function TodoList() {
   const setFolded = (keys: Set<string>) => setFoldedText([...keys].join(' '));
 
   const target = targets.find((t) => t.key === targetKey) ?? GENERAL;
-  // A place with an overdue to-do takes no new one until that is cleared.
-  const blocks = overdueBlocks([...board.todayItems, ...board.upcoming]);
   const groups = groupTodoTargets(targets, today);
   // A quiet reminder of what today's routine holds with no to-do yet.
   const unplanned = unplannedToday(targets, board, today);
@@ -74,8 +71,6 @@ export function TodoList() {
         inputRef={input}
         target={target}
         day={today}
-        blocker={blocks.get(target.key)}
-        onOpenBlocker={setEditing}
         picker={
           <label className={styles.place}>
             <span className="visually-hidden">To-do belongs to</span>
@@ -87,7 +82,6 @@ export function TodoList() {
                     <option key={t.key} value={t.key}>
                       {t.icon} {t.name}
                       {group.offRoutine ? ` (${targetKindName(t).toLowerCase()})` : ''}
-                      {blocks.has(t.key) ? ', overdue to-do' : ''}
                     </option>
                   ))}
                 </optgroup>
@@ -356,7 +350,7 @@ function TodayView({
                 : `${matches} found`}{' '}
               <button
                 type="button"
-                className={styles.blockedOpen}
+                className={styles.textButton}
                 onClick={() => {
                   onQuery('');
                   onPlace(null);

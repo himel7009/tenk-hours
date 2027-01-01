@@ -108,6 +108,10 @@ migration plan.
   bonus. The lists are kept for good, since past streaks read them. Changed
   from the Change a day dialog (`ChangeDayDialog`, `buildDayPlan`) on the
   Today page's week card.
+- The week card (`buildWeekPlan`) counts a domain as "every day" only when each
+  of its trackers is. Until 2027-01-01 the union of their days decided, so a
+  domain whose skills take turns to fill the week vanished from the card, and
+  a day could read as empty. Entries carry the `members` on that day.
 - Domains have no days of their own. A domain is on whenever one of its
   trackers is (`isDomainPlannedOn`); its streak skips days when none of its
   streak-keeping skills is required. The routine grid (`RoutineDialog`) lists

@@ -2,6 +2,10 @@
 
 Releases are deployed from `main` to https://himel7009.github.io/tenk-hours/.
 
+## 2027-01-01
+
+- **Your week shows every group on its days again.** A group whose skills take turns to fill the week, say calculus on Sunday and linear algebra on Friday, was counted as something you do every day and left off the week. Deleting other skills could then leave a day looking empty when it was not. Each day now shows the group, and Today names the skills that are on.
+
 ## 2026-12-27
 
 - **An overdue to-do no longer stops you adding new ones.** You can add a to-do to any skill, habit or project, or move one there, even when something in it is past its deadline. Overdue to-dos still show in red and stay on the list until you tick them off.

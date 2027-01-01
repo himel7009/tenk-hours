@@ -208,12 +208,17 @@ export interface PlanEntry {
   type: 'domain' | 'tracker';
   /** Set when that date differs from the routine (only with real dates). */
   change?: 'added' | 'skipped';
+  /** For a domain: the names of its trackers that are on that day. */
+  members?: string[];
 }
 
 export interface WeekPlan {
   /** What is planned for each weekday, Sunday first. */
   days: { weekday: Weekday; entries: PlanEntry[] }[];
-  /** How many have no routine and so come every day. */
+  /**
+   * How many come every day: trackers with no routine, and domains where
+   * every tracker is one of those.
+   */
   everyDay: number;
 }
 
@@ -222,9 +227,10 @@ type Look = { id: string; name: string; icon: string; color: string };
 /**
  * The routine laid out by weekday: domains (on when any of their trackers
  * is) and trackers outside a domain. Items on every day are counted rather
- * than listed in all seven. Given the week's real dates (Sunday first), day
- * changes are applied: added items join that day and skipped ones are kept,
- * marked, so the gap shows.
+ * than listed in all seven. A domain whose trackers take turns to fill the
+ * week is listed on each day, since what it holds differs by day. Given the
+ * week's real dates (Sunday first), day changes are applied: added items join
+ * that day and skipped ones are kept, marked, so the gap shows.
  */
 export function buildWeekPlan(
   domains: readonly Look[],
@@ -233,6 +239,9 @@ export function buildWeekPlan(
 ): WeekPlan {
   type Item = {
     entry: PlanEntry;
+    /** The same thing all seven days, so counted rather than listed. */
+    daily: boolean;
+    members?: (on: (plan: Plan) => boolean) => string[];
     onWeekday: (weekday: Weekday) => boolean;
     onRoutine: (day: DayKey) => boolean;
     planned: (day: DayKey) => boolean;
@@ -242,8 +251,10 @@ export function buildWeekPlan(
       const members = trackers.filter((tracker) => tracker.domainId === domain.id);
       return {
         entry: { ...pick(domain), type: 'domain' },
+        daily: members.length > 0 && members.every((m) => isEveryDay(m.routineDays)),
+        members: (on) => members.filter((m) => on(planOf(m))).map((m) => m.name),
         onWeekday: (weekday) =>
-          members.some((m) => m.routineDays.length === 0 || m.routineDays.includes(weekday)),
+          members.some((m) => isEveryDay(m.routineDays) || m.routineDays.includes(weekday)),
         onRoutine: (day) => isDomainOnRoutine(members, day),
         planned: (day) => isDomainPlannedOn(members, day),
       };
@@ -254,34 +265,43 @@ export function buildWeekPlan(
         const plan = planOf(tracker);
         return {
           entry: { ...pick(tracker), type: 'tracker' },
-          onWeekday: (weekday) => plan.days.length === 0 || plan.days.includes(weekday),
+          daily: isEveryDay(plan.days),
+          onWeekday: (weekday) => isEveryDay(plan.days) || plan.days.includes(weekday),
           onRoutine: (day) => isOnRoutine(plan, day),
           planned: (day) => isPlannedOn(plan, day),
         };
       }),
   ];
-  const everyDay = (item: Item) => WEEKDAYS.every(item.onWeekday);
+  const entryOf = (item: Item, on: (plan: Plan) => boolean): PlanEntry =>
+    item.members ? { ...item.entry, members: item.members(on) } : item.entry;
   return {
     days: WEEKDAYS.map((weekday) => {
       const date = week?.[weekday];
       const entries: PlanEntry[] = [];
       for (const item of items) {
-        const daily = everyDay(item);
         if (date === undefined) {
-          if (!daily && item.onWeekday(weekday)) entries.push(item.entry);
+          if (!item.daily && item.onWeekday(weekday)) {
+            entries.push(entryOf(item, ({ days }) => isEveryDay(days) || days.includes(weekday)));
+          }
           continue;
         }
         const routine = item.onRoutine(date);
         const planned = item.planned(date);
-        if (routine && !planned) entries.push({ ...item.entry, change: 'skipped' });
-        else if (!routine && planned) entries.push({ ...item.entry, change: 'added' });
-        else if (planned && !daily) entries.push(item.entry);
+        // A skipped domain has nothing on, so it names what was skipped.
+        if (routine && !planned) {
+          entries.push({ ...entryOf(item, (plan) => isOnRoutine(plan, date)), change: 'skipped' });
+        } else if (planned && (!routine || !item.daily)) {
+          const entry = entryOf(item, (plan) => isPlannedOn(plan, date));
+          entries.push(routine ? entry : { ...entry, change: 'added' });
+        }
       }
       return { weekday, entries };
     }),
-    everyDay: items.filter(everyDay).length,
+    everyDay: items.filter((item) => item.daily).length,
   };
 }
+
+const isEveryDay = (days: readonly Weekday[]) => normalizeRoutine(days).length === 0;
 
 function pick(item: Look): Look {
   return { id: item.id, name: item.name, icon: item.icon, color: item.color };

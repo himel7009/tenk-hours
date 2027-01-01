@@ -110,6 +110,77 @@ describe('buildWeekPlan', () => {
     expect(plan.days[3]?.entries).toEqual([]);
     expect(plan.everyDay).toBe(1);
   });
+
+  describe('with a group whose skills take turns to fill the week', () => {
+    // The week of Sunday 2026-12-27; Friday is 2027-01-01.
+    const week = ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'].concat([
+      '2027-01-01',
+      '2027-01-02',
+    ]);
+    const maths = { id: 'maths', name: 'Maths', icon: '➗', color: 'plum' };
+    const t = (id: string, domainId: string | null, routineDays: Weekday[]) => ({
+      ...{ id, name: id, icon: '🎯', color: 'rose', domainId, routineDays },
+    });
+    const calculus = t('Calculus', 'maths', [0, 2, 4, 6]);
+    const algebra = t('Linear algebra', 'maths', [1, 3, 5, 6]);
+    const singing = t('Singing', null, [1, 3, 5]);
+    const chess = t('Chess', null, []);
+
+    it('lists it every day with the skills that are on, not as an every-day item', () => {
+      const plan = buildWeekPlan([maths], [calculus, algebra, chess], week);
+      expect(plan.days.map((d) => d.entries.map((e) => e.members))).toEqual([
+        [['Calculus']],
+        [['Linear algebra']],
+        [['Calculus']],
+        [['Linear algebra']],
+        [['Calculus']],
+        [['Linear algebra']],
+        [['Calculus', 'Linear algebra']],
+      ]);
+      expect(plan.everyDay).toBe(1);
+      const undated = buildWeekPlan([maths], [calculus, algebra, chess]);
+      expect(undated.days[5]?.entries.map((e) => e.members)).toEqual([['Linear algebra']]);
+    });
+
+    it('keeps Friday after the other Friday things are deleted', () => {
+      const friday = (trackers: (typeof chess)[]) =>
+        buildWeekPlan([maths], trackers, week).days[5]?.entries.map((e) => e.id);
+      expect(friday([calculus, algebra, singing])).toEqual(['maths', 'Singing']);
+      expect(friday([calculus, algebra])).toEqual(['maths']);
+      expect(friday([calculus])).toEqual([]);
+    });
+
+    it('follows a rename, a new icon and an added skill', () => {
+      const renamed = { ...algebra, name: 'Matrices' };
+      const plan = buildWeekPlan(
+        [{ ...maths, icon: '📐' }],
+        [calculus, renamed, t('Proofs', 'maths', [5])],
+        week,
+      );
+      expect(plan.days[5]?.entries).toEqual([
+        { ...maths, icon: '📐', type: 'domain', members: ['Matrices', 'Proofs'] },
+      ]);
+    });
+
+    it('counts a group only when all of it is every day', () => {
+      const daily = t('Times tables', 'maths', []);
+      expect(buildWeekPlan([maths], [daily], week).everyDay).toBe(1);
+      const mixed = buildWeekPlan([maths], [daily, calculus], week);
+      expect(mixed.everyDay).toBe(0);
+      expect(mixed.days[5]?.entries[0]?.members).toEqual(['Times tables']);
+    });
+
+    it('leaves out a skill skipped for the day, and names it when nothing is left', () => {
+      const skipped = { ...algebra, skippedDays: ['2027-01-01', '2027-01-02'] };
+      const plan = buildWeekPlan([maths], [calculus, skipped], week);
+      expect(plan.days[5]?.entries[0]).toMatchObject({
+        change: 'skipped',
+        members: ['Linear algebra'],
+      });
+      expect(plan.days[6]?.entries[0]?.members).toEqual(['Calculus']);
+      expect(plan.days[6]?.entries[0]?.change).toBeUndefined();
+    });
+  });
 });
 
 describe('day changes in the week and day plans', () => {

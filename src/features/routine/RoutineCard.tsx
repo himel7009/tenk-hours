@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../../components/Button';
 import { addDays } from '../../domain/dates';
-import { buildWeekPlan, weekdayOf } from '../../domain/routine';
+import { buildWeekPlan, weekdayOf, type PlanEntry } from '../../domain/routine';
 import { useTrackerStore } from '../../store/trackerStore';
 import { useToday } from '../progress/useNow';
 import styles from './routine.module.css';
@@ -12,6 +12,10 @@ import { RoutineView } from './RoutineView';
 const dayName = (weekday: number, style: 'narrow' | 'long') =>
   // 2023-01-01 was a Sunday.
   new Date(2023, 0, 1 + weekday).toLocaleDateString(undefined, { weekday: style });
+
+/** "Mathematics (Linear Algebra)": a group says which of its skills are on. */
+const entryLabel = ({ name, members }: PlanEntry) =>
+  members && members.length > 0 ? `${name} (${members.join(', ')})` : name;
 
 /** The week at a glance: what is planned for each day, today picked out. */
 export function RoutineCard() {
@@ -77,9 +81,11 @@ export function RoutineCard() {
                 aria-label={`${dayName(weekday, 'long')}: ${
                   entries
                     .map((entry) =>
-                      entry.change ? `${entry.name} (${entry.change} this week)` : entry.name,
+                      entry.change
+                        ? `${entryLabel(entry)}, ${entry.change} this week`
+                        : entryLabel(entry),
                     )
-                    .join(', ') || 'nothing planned'
+                    .join('; ') || 'nothing planned'
                 }`}
               >
                 <span className={styles.dayName} aria-hidden="true">
@@ -93,7 +99,11 @@ export function RoutineCard() {
                       data-color={entry.color}
                       data-type={entry.type}
                       data-change={entry.change}
-                      title={entry.change ? `${entry.name}, ${entry.change} this week` : entry.name}
+                      title={
+                        entry.change
+                          ? `${entryLabel(entry)}, ${entry.change} this week`
+                          : entryLabel(entry)
+                      }
                     >
                       {entry.icon}
                     </span>
@@ -105,7 +115,11 @@ export function RoutineCard() {
           <p className={styles.todayLine}>
             {todayEntries.length > 0 ? (
               <>
-                Today: <strong>{todayEntries.map((entry) => entry.name).join(', ')}</strong>
+                Today:{' '}
+                <strong>
+                  {todayEntries.flatMap((entry) => entry.members ?? [entry.name]).join(', ')}
+                </strong>
+                .
               </>
             ) : (
               'Nothing on the routine today.'
